@@ -12,7 +12,7 @@
     "lint": "oxlint src"
   },
   "dependencies": {
-    "@ai-sdk/react": "^4.0.193",
+    "@ai-sdk/react": "^4.0.195",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -40,7 +40,7 @@
     "@tanstack/react-query": "^5.108.4",
     "@types/websocket": "^1.0.10",
     "@uidotdev/usehooks": "^2.4.1",
-    "ai": "^7.0.188",
+    "ai": "^7.1.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "chart.js": "^4.6.2",
     "class-variance-authority": "^0.7.1",
@@ -81,7 +81,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "baseline-browser-mapping": "^2.11.41",
+    "baseline-browser-mapping": "^2.11.42",
     "oxlint": "^1.96.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
