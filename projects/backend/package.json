@@ -37,7 +37,7 @@
     "@ssr/common": "workspace:common",
     "ai": "7.0.178",
     "better-auth": "file:../../vendor/better-auth/better-auth-1.7.7.tgz",
-    "croner": "^11.0.1",
+    "croner": "^11.1.0",
     "devalue": "^6.0.4",
     "discord.js": "^14.28.1",
     "discordx": "^11.13.3",
@@ -47,7 +47,7 @@
     "elysia-helmet": "^3.1.0",
     "ioredis": "^6.1.1",
     "pg": "^8.23.1",
-    "systeminformation": "^5.33.31",
+    "systeminformation": "^5.33.32",
     "typebox": "^1.4.8"
   },
   "devDependencies": {
