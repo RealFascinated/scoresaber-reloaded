@@ -37,11 +37,18 @@ export class ChatModelService {
    * Gets the cheaper model used for titles and compaction summaries, which falls back to the chat model.
    */
   public static getTitleModel() {
+    return ChatModelService.getProvider().chatModel(ChatModelService.getTitleModelName());
+  }
+
+  /**
+   * Gets the id of the model that {@link getTitleModel} uses.
+   */
+  public static getTitleModelName() {
     const model = env.CHAT_TITLE_MODEL ?? env.CHAT_MODEL;
     if (!model) {
       throw new Error("CHAT_MODEL must be set when CHAT_ENABLED is true");
     }
-    return ChatModelService.getProvider().chatModel(model);
+    return model;
   }
 
   private static getProvider() {

@@ -20,11 +20,11 @@ import { ChatConversationService, type ChatConversationRow } from "./chat-conver
 import { describeChatError } from "./chat-error";
 import { ChatModelService } from "./chat-model.service";
 import { deleteLastTurn } from "./chat-regenerate";
+import { ChatRequestAnalytics, type ChatRequestOutcome } from "./chat-request-analytics";
 import { chatStepLimit } from "./chat-step-limit";
 import { buildChatSystemPrompt } from "./chat-system-prompt";
 import { ChatTitleService } from "./chat-title.service";
 import type { ChatToolContext } from "./chat-tool-context";
-import { ChatTurnAnalytics, type ChatTurnOutcome } from "./chat-turn-analytics";
 import { createChatTools } from "./tools/chat-tools";
 import { SELECT_TOOL_NAMES } from "./tools/select-tools";
 import { createToolInputRepair } from "./tools/tool-input-repair";
@@ -183,12 +183,14 @@ export class ChatService {
       );
     }
 
+    const turnId = crypto.randomUUID();
+    const turnAnalytics = new ChatRequestAnalytics("turn", user.id, turnId, env.CHAT_MODEL ?? "unknown");
     let summary = conversation.summary;
     let kept = history;
     if (plan.type === "compact") {
       const folded = history.slice(0, plan.foldCount);
       kept = history.slice(plan.foldCount);
-      summary = await ChatService.compact(conversation, folded, budget, turnSignal);
+      summary = await ChatService.compact(conversation, folded, budget, turnSignal, user.id, turnId);
     }
     kept = ChatContextService.trimToBudget({
       history: kept,
@@ -210,8 +212,6 @@ export class ChatService {
       newMessageTokens
     );
     await ChatService.refreshContextUsage(conversation.id, prompt);
-
-    const turnAnalytics = new ChatTurnAnalytics(env.CHAT_MODEL ?? "unknown", user.id, startedAt);
 
     try {
       const result = streamText({
@@ -259,18 +259,20 @@ export class ChatService {
               aborted: "aborted",
               failed: "error",
               unknown: "error",
-            } as const satisfies Record<typeof outcome.status, ChatTurnOutcome>;
-            turnAnalytics.report(turnOutcome[outcome.status]);
+            } as const satisfies Record<typeof outcome.status, ChatRequestOutcome>;
             const reply = messages[messages.length - 1];
             const replyParts = reply?.role === "assistant" ? reply.parts : [];
             if (conversation.title === null) {
               const replyText = replyParts
                 .flatMap(part => (part.type === "text" ? [part.text] : []))
                 .join("\n");
-              void ChatTitleService.generate(conversation.id, text, replyText).catch(error => {
-                logger.error(`Title generation crashed for conversation ${conversation.id}`, error);
-              });
+              void ChatTitleService.generate(conversation.id, user.id, turnId, text, replyText).catch(
+                error => {
+                  logger.error(`Title generation crashed for conversation ${conversation.id}`, error);
+                }
+              );
             }
+            turnAnalytics.report(turnOutcome[outcome.status]);
             if (replyParts.length === 0) {
               return;
             }
@@ -303,6 +305,7 @@ export class ChatService {
       });
       return createUIMessageStreamResponse({ stream });
     } catch (error) {
+      turnAnalytics.report("error");
       await ChatConversationService.deleteMessage(userRow.id).catch(cleanupError => {
         logger.error(
           `Failed to remove the user message ${userRow.id} of conversation ${conversation.id}`,
@@ -347,19 +350,33 @@ export class ChatService {
     conversation: ChatConversationRow,
     folded: ChatContextMessage[],
     budget: number,
-    abortSignal: AbortSignal
+    abortSignal: AbortSignal,
+    actorId: string,
+    turnId: string
   ) {
+    const analytics = new ChatRequestAnalytics(
+      "compaction",
+      actorId,
+      turnId,
+      ChatModelService.getTitleModelName()
+    );
     try {
-      const summary = await ChatContextService.summarize(
+      const { summary, usage, providerMetadata } = await ChatContextService.summarize(
         conversation.summary,
         folded,
         Math.floor(budget * CHARS_PER_TOKEN * SUMMARY_TRANSCRIPT_CHAR_RATIO),
         abortSignal
       );
+      analytics.addStep(usage, providerMetadata);
+      if (summary.length === 0) {
+        throw new Error("The summary model returned an empty summary");
+      }
       const lastFolded = folded[folded.length - 1];
       await ChatConversationService.setSummary(conversation.id, summary, lastFolded.ordinal);
+      analytics.report("ok");
       return summary;
     } catch (error) {
+      analytics.report("error");
       logger.error(
         `Compaction failed for conversation ${conversation.id}`,
         error instanceof Error ? describeChatError(error) : "unknown error"

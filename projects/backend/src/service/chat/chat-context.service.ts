@@ -190,7 +190,8 @@ export class ChatContextService {
   }
 
   /**
-   * Summarizes the folded messages together with the existing summary.
+   * Summarizes the folded messages together with the existing summary. Returns the usage next to
+   * the trimmed summary, which is empty when the model returned nothing, so the caller can report it.
    */
   public static async summarize(
     existingSummary: string | null,
@@ -204,7 +205,7 @@ export class ChatContextService {
       `New transcript:\n${transcript}`,
     ].join("\n\n");
 
-    const { text } = await generateText({
+    const { text, usage, finalStep } = await generateText({
       model: ChatModelService.getTitleModel(),
       system: SUMMARY_SYSTEM_PROMPT,
       prompt,
@@ -214,11 +215,7 @@ export class ChatContextService {
         ...(abortSignal ? [abortSignal] : []),
       ]),
     });
-    const summary = text.trim();
-    if (summary.length === 0) {
-      throw new Error("The summary model returned an empty summary");
-    }
-    return summary;
+    return { summary: text.trim(), usage, providerMetadata: finalStep.providerMetadata };
   }
 
   private static renderPart(part: ChatMessagePart) {

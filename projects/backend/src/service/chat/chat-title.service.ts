@@ -3,6 +3,7 @@ import { generateText } from "ai";
 import { ChatConversationService } from "./chat-conversation.service";
 import { describeChatError } from "./chat-error";
 import { ChatModelService } from "./chat-model.service";
+import { ChatRequestAnalytics } from "./chat-request-analytics";
 
 const TITLE_MAX_LENGTH = 60;
 const TITLE_INPUT_LIMIT = 1000;
@@ -60,15 +61,28 @@ export class ChatTitleService {
 
   /**
    * Generates and stores the title of a conversation from the user's first message and the start of
-   * the reply. Never throws, a failure only logs and the truncated message is used instead.
+   * the reply, and reports its usage as a `title` chat request. Never throws, a failure only logs and
+   * the truncated message is used instead.
    */
-  public static async generate(conversationId: string, userText: string, replyText = "") {
+  public static async generate(
+    conversationId: string,
+    actorId: string,
+    turnId: string,
+    userText: string,
+    replyText = ""
+  ) {
     try {
       let title = ChatTitleService.fallbackTitle(userText);
       const userInput = ChatTitleService.cleanTitleInput(userText);
       const replyInput = ChatTitleService.cleanTitleInput(replyText);
+      const analytics = new ChatRequestAnalytics(
+        "title",
+        actorId,
+        turnId,
+        ChatModelService.getTitleModelName()
+      );
       try {
-        const { text } = await generateText({
+        const { text, usage, finalStep } = await generateText({
           model: ChatModelService.getTitleModel(),
           system: TITLE_SYSTEM_PROMPT,
           prompt: `User: ${userInput.slice(0, TITLE_INPUT_LIMIT)}${
@@ -78,6 +92,8 @@ export class ChatTitleService {
           reasoning: "none",
           abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
         });
+        analytics.addStep(usage, finalStep.providerMetadata);
+        analytics.report("ok");
         title = ChatTitleService.cleanTitle(text, userText);
       } catch (error) {
         logger.warn(
