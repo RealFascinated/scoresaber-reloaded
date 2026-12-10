@@ -4,7 +4,6 @@ import Logger, { type ScopedLogger } from "@ssr/common/logger";
 import { getS3BucketName, StorageBucket } from "@ssr/common/minio-buckets";
 import { TimeUnit } from "@ssr/common/utils/time-utils";
 import { S3Client } from "bun";
-import CachePerformanceMetric from "../../metrics/impl/backend/cache-performance";
 
 export default class StorageService {
   private static readonly logger: ScopedLogger = Logger.withTopic("Storage");
@@ -42,10 +41,8 @@ export default class StorageService {
     const cacheKey = `${bucket}:${filename}`;
     const cached = StorageService.CACHE.get<Buffer>(cacheKey);
     if (cached !== undefined) {
-      CachePerformanceMetric.recordHit(StorageService.STORAGE_FILE_CACHE_ID, "MEMORY");
       return cached;
     }
-    CachePerformanceMetric.recordMiss(StorageService.STORAGE_FILE_CACHE_ID, "MEMORY");
 
     try {
       const s3file = StorageService.getFileRef(bucket, filename);

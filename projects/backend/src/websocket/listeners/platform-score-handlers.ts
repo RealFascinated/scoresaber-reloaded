@@ -11,13 +11,10 @@ import { connectBeatLeaderWebsocket } from "@ssr/common/websocket/beatleader-web
 import { connectScoresaberWebsocket } from "@ssr/common/websocket/scoresaber-websocket";
 import { EventListener } from "../../event/event-listener";
 import { EventsManager } from "../../event/events-manager";
-import BeatLeaderSeenScoresMetric from "../../metrics/impl/player/beatleader-seen-scores";
-import BeatLeaderUniqueDailyPlayersMetric from "../../metrics/impl/player/beatleader-unique-daily-players";
-import UniqueDailyPlayersMetric from "../../metrics/impl/player/unique-daily-players";
 import { BeatLeaderPlayersRepository } from "../../repositories/beatleader-players.repository";
 import { ScoreSaberLeaderboardsRepository } from "../../repositories/scoresaber-leaderboards.repository";
 import BeatLeaderService from "../../service/beatleader/beatleader.service";
-import MetricsService, { MetricType } from "../../service/infra/metrics.service";
+import AnalyticsService from "../../service/infra/analytics.service";
 import { ScoreSaberLeaderboardsService } from "../../service/leaderboard/scoresaber-leaderboards.service";
 import { PlayerCoreService } from "../../service/player/player-core.service";
 import { ScoreEventService } from "../../service/score-event/score-event.service";
@@ -199,15 +196,10 @@ export class ScoreWebsockets implements EventListener {
     connectBeatLeaderWebsocket({
       onScore: async beatLeaderScore => {
         try {
-          const beatLeaderSeenScoresMetric = MetricsService.getMetric<BeatLeaderSeenScoresMetric>(
-            MetricType.BEATLEADER_SEEN_SCORES
-          );
-          beatLeaderSeenScoresMetric?.increment();
-
-          const beatLeaderUniquePlayersMetric = MetricsService.getMetric<BeatLeaderUniqueDailyPlayersMetric>(
-            MetricType.BEATLEADER_UNIQUE_DAILY_PLAYERS
-          );
-          beatLeaderUniquePlayersMetric?.addPlayer(beatLeaderScore.player!.id);
+          AnalyticsService.track("score", {
+            actorId: beatLeaderScore.player!.id,
+            properties: { scoreId: beatLeaderScore.id, platform: "beatleader" },
+          });
 
           const leaderboard = beatLeaderScore.leaderboard;
           const mapKey =
@@ -318,8 +310,10 @@ export class ScoreWebsockets implements EventListener {
         });
       }
 
-      const metric = MetricsService.getMetric<UniqueDailyPlayersMetric>(MetricType.UNIQUE_DAILY_PLAYERS);
-      metric?.addPlayer(player.id);
+      AnalyticsService.track("score", {
+        actorId: player.id,
+        properties: { scoreId: score.scoreId, platform: "scoresaber" },
+      });
 
       await ScoreEventService.insertScoreEvent(score);
 

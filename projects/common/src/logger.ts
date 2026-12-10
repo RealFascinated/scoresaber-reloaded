@@ -39,10 +39,6 @@ export type LogRecord = {
   error?: { name: string; message: string; stack?: string };
 };
 
-export type LogSink = (record: LogRecord) => void;
-
-const sinks: LogSink[] = [];
-
 function serializeError(error: Error) {
   return { name: error.name, message: error.message, stack: error.stack };
 }
@@ -114,11 +110,6 @@ function stringifyRecord(record: LogRecord) {
 export type ScopedLogger = ReturnType<typeof Logger.withTopic>;
 
 export default class Logger {
-  /** Registers a sink that receives every record at or above the configured level. */
-  public static addSink(sink: LogSink) {
-    sinks.push(sink);
-  }
-
   public static withTopic(topic: string) {
     return {
       log: (level: LogLevel, message: string, ...args: unknown[]) => Logger.emit(level, topic, message, args),
@@ -156,17 +147,9 @@ export default class Logger {
 
     const { message, args } = applyFormat(rawMessage, rawArgs);
 
-    if (JSON_OUTPUT || sinks.length > 0) {
-      const record = buildRecord(level, topic, message, args);
-      if (JSON_OUTPUT) {
-        process.stdout.write(`${stringifyRecord(record)}\n`);
-      }
-      for (const sink of sinks) {
-        sink(record);
-      }
-      if (JSON_OUTPUT) {
-        return;
-      }
+    if (JSON_OUTPUT) {
+      process.stdout.write(`${stringifyRecord(buildRecord(level, topic, message, args))}\n`);
+      return;
     }
 
     const timestamp = `${ConsoleColors.gray}${dayjs().format("HH:mm:ss")}${ConsoleColors.reset}`;

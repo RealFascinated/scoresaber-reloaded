@@ -134,14 +134,8 @@ export type QueueItem<T> = {
   data: T;
 };
 type QueueMode = "fifo" | "lifo";
-export type QueueProcessEvent = {
-  queueId: string;
-  durationMs: number;
-  success: boolean;
-};
 
 export abstract class Queue<T extends QueueItem<unknown>> {
-  private static processObserver: ((event: QueueProcessEvent) => void) | undefined;
   /**
    * The name of the queue
    */
@@ -169,10 +163,6 @@ export abstract class Queue<T extends QueueItem<unknown>> {
     this.id = id;
     this.queueMode = queueMode;
     this.concurrency = Math.max(1, Math.floor(concurrency));
-  }
-
-  public static setProcessObserver(observer: ((event: QueueProcessEvent) => void) | undefined) {
-    Queue.processObserver = observer;
   }
 
   /**
@@ -334,18 +324,7 @@ export abstract class Queue<T extends QueueItem<unknown>> {
         return;
       }
 
-      const startedAt = performance.now();
-      let success = false;
-      try {
-        await this.processItem(item);
-        success = true;
-      } finally {
-        Queue.processObserver?.({
-          queueId: this.id,
-          durationMs: Math.max(0, performance.now() - startedAt),
-          success,
-        });
-      }
+      await this.processItem(item);
     } catch (error) {
       queueLogger.error(`Error processing queue ${this.id}: dropped item ${rawItem}`, error);
     }

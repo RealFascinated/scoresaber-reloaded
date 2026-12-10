@@ -1,6 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach } from "bun:test";
 import { QueueManager } from "../src/queue/queue-manager";
-import MetricsService from "../src/service/infra/metrics.service";
 import StorageService from "../src/service/infra/storage.service";
 import "./env";
 import {
@@ -19,7 +18,6 @@ function ensureInfra() {
   }
 
   startMockServer();
-  new MetricsService();
   new QueueManager();
   new StorageService();
   infraReady = true;
@@ -44,6 +42,5 @@ afterAll(async () => {
     queue.stop();
   }
 
-  MetricsService.cleanup();
   await releaseTestSuiteLock();
 });

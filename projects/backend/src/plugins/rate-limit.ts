@@ -73,10 +73,6 @@ export const rateLimit = ({ max, windowMs, routes = {} }: RateLimitOptions) => {
 
   return new Elysia({ name: "rate-limit" }).onBeforeHandle("global", ({ request, server, set }) => {
     const { pathname } = new URL(request.url);
-    if (pathname === "/metrics") {
-      return;
-    }
-
     const clientAddress = getClientAddress(request, server?.requestIP(request)?.address);
     if (isPrivateAddress(clientAddress) || allowlist.has(clientAddress)) {
       return;

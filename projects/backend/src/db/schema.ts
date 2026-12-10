@@ -647,12 +647,6 @@ export const beatSaverMapDifficultiesTable = pgTable(
   ]
 );
 
-export const metricsTable = pgTable("metrics", {
-  id: varchar({ length: 64 }).primaryKey(),
-  value: jsonb().$type<unknown>(),
-  updatedAt: timestamp().notNull().defaultNow(),
-});
-
 export const scoreSaberScoreEventTable = pgTable(
   "scoresaber-score-events",
   {
@@ -907,7 +901,6 @@ export type BeatSaverUploaderRow = typeof beatSaverUploadersTable.$inferSelect;
 export type BeatSaverMapRow = typeof beatSaverMapsTable.$inferSelect;
 export type BeatSaverMapVersionRow = typeof beatSaverMapVersionsTable.$inferSelect;
 export type BeatSaverMapDifficultyRow = typeof beatSaverMapDifficultiesTable.$inferSelect;
-export type MetricRow = typeof metricsTable.$inferSelect;
 export type AuthUserRow = typeof authUsersTable.$inferSelect;
 
 /**

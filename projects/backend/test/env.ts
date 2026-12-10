@@ -17,7 +17,8 @@ const defaults: Record<string, string> = {
   S3_SECRET_KEY: "minioadmin",
   S3_REGION: "us-east-1",
 
-  PROMETHEUS_AUTH_TOKEN: "test-prometheus-token",
+  PRISM_API: "http://localhost:3999/api",
+  PRISM_TOKEN: "test-prism-api-key",
   PROXY_URL: "http://localhost:3128",
 
   BETTER_AUTH_SECRET: "test-better-auth-secret-at-least-32-characters-long",

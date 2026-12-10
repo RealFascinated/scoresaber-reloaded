@@ -11,8 +11,6 @@ const AppStatisticsResponseSchema = Type.Object({
   scoreHistoryScores: AppStatisticSchema,
   storedReplays: AppStatisticSchema,
   inactivePlayers: AppStatisticSchema,
-  activePlayers: AppStatisticSchema,
-  uniquePlayersToday: AppStatisticSchema,
 });
 export type AppStatisticsResponse = StaticDecode<typeof AppStatisticsResponseSchema>;
 export type AppStatistic = StaticDecode<typeof AppStatisticSchema>;

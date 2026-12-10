@@ -17,7 +17,8 @@ const local: Record<string, string> = {
   S3_ACCESS_KEY: "minioadmin",
   S3_SECRET_KEY: "minioadmin",
   S3_REGION: "us-east-1",
-  PROMETHEUS_AUTH_TOKEN: "prof",
+  PRISM_API: "http://localhost:3999/api",
+  PRISM_TOKEN: "prof",
   PROXY_URL: "http://localhost:3128",
   BETTER_AUTH_SECRET: "profiling-secret-at-least-32-characters-long",
 };

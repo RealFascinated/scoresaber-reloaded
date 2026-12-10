@@ -169,7 +169,7 @@ Playlists are not stored. A playlist tool builds the `.bplist` in memory and ret
 
 ### Observability
 
-Reuse the existing metrics module: counters for turns, tool calls by name, compactions, errors, and histograms for latency and token usage. Log tool errors with conversation id, never message content.
+Send events through AnalyticsService: counters for turns, tool calls by name, compactions, errors, and histograms for latency and token usage. Log tool errors with conversation id, never message content.
 
 ## Website
 

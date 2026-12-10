@@ -195,17 +195,15 @@ export function repairInput(rawInput: string, schema: JSONSchema7) {
 
 /**
  * Creates the AI SDK tool call repair function. It only runs when the SDK rejected a call as invalid, so a
- * valid call is never touched. onOutcome receives every repaired kind, or an empty list when the call could
- * not be repaired.
+ * valid call is never touched.
  */
-export function createToolInputRepair(onOutcome?: (toolName: string, kinds: ToolInputRepairKind[]) => void) {
+export function createToolInputRepair() {
   const repair: ToolCallRepairFunction<ToolSet> = async ({ toolCall, inputSchema, error }) => {
     if (!InvalidToolInputError.isInstance(error)) {
       return null;
     }
     const schema = await inputSchema({ toolName: toolCall.toolName });
     const repaired = repairInput(toolCall.input, schema);
-    onOutcome?.(toolCall.toolName, repaired?.kinds ?? []);
     return repaired === null ? null : { ...toolCall, input: repaired.input };
   };
   return repair;

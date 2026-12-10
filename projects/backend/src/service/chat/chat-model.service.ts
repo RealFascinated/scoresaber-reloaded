@@ -1,5 +1,6 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { env } from "@ssr/common/env";
+import { CHAT_PROVIDER_NAME, chatCostExtractor } from "./chat-cost-extractor";
 
 export class ChatModelService {
   private static provider: ReturnType<typeof createOpenAICompatible> | undefined;
@@ -52,9 +53,11 @@ export class ChatModelService {
     }
 
     ChatModelService.provider = createOpenAICompatible({
-      name: "chat",
+      name: CHAT_PROVIDER_NAME,
       baseURL: env.CHAT_API_URL,
       apiKey: env.CHAT_API_KEY,
+      includeUsage: true,
+      metadataExtractor: chatCostExtractor,
     });
     return ChatModelService.provider;
   }

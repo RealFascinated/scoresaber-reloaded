@@ -29,10 +29,6 @@ const LOOKUP_PLAYER_SCORES_ENDPOINT = "https://api.beatleader.com/player/:player
 const beatLeaderApiLog = Logger.withTopic("BeatLeader API");
 
 export class BeatLeaderApiService {
-  public static totalRequests: number = 0;
-  public static failedRequests: number = 0;
-  private static totalRequestLatencyMs: number = 0;
-
   private static readonly MAX_CONCURRENT_REQUESTS = 4;
   private static activeRequests = 0;
   private static readonly requestQueue: (() => void)[] = [];
@@ -66,8 +62,6 @@ export class BeatLeaderApiService {
   ) {
     await BeatLeaderApiService.acquireRequestSlot();
     try {
-      BeatLeaderApiService.totalRequests++;
-
       let failure: RequestFailure = requestFailure(
         "unreachable",
         undefined,
@@ -106,7 +100,6 @@ export class BeatLeaderApiService {
         break;
       }
 
-      BeatLeaderApiService.failedRequests++;
       return failure;
     } finally {
       BeatLeaderApiService.releaseRequestSlot();
@@ -124,8 +117,6 @@ export class BeatLeaderApiService {
       useProxy: true,
       ...options,
     };
-    const startedAt = performance.now();
-
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), BeatLeaderApiService.REQUEST_TIMEOUT_MS);
 
@@ -154,7 +145,6 @@ export class BeatLeaderApiService {
       data = undefined;
     }
 
-    BeatLeaderApiService.totalRequestLatencyMs += Math.max(0, performance.now() - startedAt);
     return { status: response.status, data, retryAfterMs: parseRetryAfterMs(response) };
   }
 
@@ -343,7 +333,6 @@ export class BeatLeaderApiService {
     }
 
     if (!checkSchema(BeatLeaderPlayerScoresPageSchema, result.response)) {
-      BeatLeaderApiService.failedRequests++;
       return requestFailure(
         "invalid_response",
         result.status,
@@ -364,12 +353,5 @@ export class BeatLeaderApiService {
 
   private static log(message: string) {
     beatLeaderApiLog.debug(message);
-  }
-
-  public static getAverageLatencyMs() {
-    if (BeatLeaderApiService.totalRequests <= 0) {
-      return 0;
-    }
-    return BeatLeaderApiService.totalRequestLatencyMs / BeatLeaderApiService.totalRequests;
   }
 }

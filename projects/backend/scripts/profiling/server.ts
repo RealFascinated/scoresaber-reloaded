@@ -2,7 +2,6 @@ import "./env";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import RealmController from "../../src/controller/realm/realm.controller";
 import SuggestedMapsController from "../../src/controller/suggested-maps/suggested-maps.controller";
-import MetricsService from "../../src/service/infra/metrics.service";
 import StorageService from "../../src/service/infra/storage.service";
 import { PlayerCacheLivenessService } from "../../src/service/player/player-cache-liveness.service";
 import { SuggestedMapsService } from "../../src/service/suggested-maps/suggested-maps.service";
@@ -10,7 +9,6 @@ import { createTestApp } from "../../test/helpers/create-test-app";
 
 const PORT = Number(process.env.PROFILE_SERVER_PORT ?? 8080);
 
-new MetricsService();
 new StorageService();
 await PlayerCacheLivenessService.start();
 if (process.env.SKIP_SUGGESTED_MAPS_REFRESH !== "true") {

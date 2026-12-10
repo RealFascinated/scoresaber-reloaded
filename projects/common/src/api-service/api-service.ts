@@ -19,14 +19,6 @@ export default class ApiService {
 
   private readonly config: ServiceConfig;
 
-  /**
-   * The number of times this service has been called.
-   * Only tracked on the server.
-   */
-  private callCount: number = 0;
-  private failedCallCount: number = 0;
-  private totalLatencyMs: number = 0;
-
   private currentProxy: string = ""; // No proxy by default
 
   private lastRateLimitSeen: number | undefined = undefined;
@@ -54,21 +46,6 @@ export default class ApiService {
     return this.name;
   }
 
-  public getCallCount(): number {
-    return this.callCount;
-  }
-
-  public getFailedCallCount(): number {
-    return this.failedCallCount;
-  }
-
-  public getAverageLatencyMs(): number {
-    if (this.callCount <= 0) {
-      return 0;
-    }
-    return this.totalLatencyMs / this.callCount;
-  }
-
   public log(data: unknown) {
     Logger.debug(`[${this.name.toUpperCase()}] ${data}`);
   }
@@ -78,17 +55,11 @@ export default class ApiService {
   }
 
   private async executeTracked(url: string, options?: RequestOptions & { priority?: CooldownPriority }) {
-    const startedAt = performance.now();
     await this.cooldown.waitAndUse(options?.priority || CooldownPriority.NORMAL);
-
-    if (isServer()) {
-      this.callCount++;
-    }
 
     const result = await Request.executeRequest(this.buildRequestUrl(url), "GET", {
       ...options,
     });
-    this.totalLatencyMs += Math.max(0, performance.now() - startedAt);
 
     const remaining = result.ok ? result.response.headers.get("x-ratelimit-remaining") : null;
     if (isServer() && this.config.useProxy) {
@@ -105,9 +76,6 @@ export default class ApiService {
       this.lastRateLimitSeen = Number(remaining);
     }
 
-    if (!result.ok) {
-      this.failedCallCount++;
-    }
     return result;
   }
 
@@ -122,7 +90,6 @@ export default class ApiService {
     try {
       return { ok: true, status: result.status, response: (await result.response.json()) as T };
     } catch (error) {
-      this.failedCallCount++;
       return requestFailure(
         "invalid_response",
         result.status,

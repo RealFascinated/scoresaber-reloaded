@@ -24,7 +24,6 @@ import BeatLeaderController from "./controller/beatleader/beatleader.controller"
 import BeatSaverController from "./controller/beatsaver/beatsaver.controller";
 import ChatController from "./controller/chat/chat.controller";
 import LeaderboardController from "./controller/leaderboard/leaderboard.controller";
-import MetricsController from "./controller/metrics/metrics.controller";
 import PlayerRankingController from "./controller/player/player-ranking.controller";
 import PlayerController from "./controller/player/player.controller";
 import PlaylistController from "./controller/playlist/playlist.controller";
@@ -41,27 +40,21 @@ import { runMigrations } from "./db/run-migrations";
 import { EventsManager } from "./event/events-manager";
 import { authCors } from "./plugins/auth-cors";
 import { crons } from "./plugins/crons";
-import { createHttpMetricsHooks } from "./plugins/http-metrics.hooks";
 import { privateNetworkCors } from "./plugins/private-network-cors";
 import { rateLimit } from "./plugins/rate-limit";
-import { telemetry } from "./plugins/telemetry";
+import { requestLog } from "./plugins/request-log";
 import { QueueManager } from "./queue/queue-manager";
 import { AppService } from "./service/app/app.service";
 import { ChatModelService } from "./service/chat/chat-model.service";
+import AnalyticsService from "./service/infra/analytics.service";
 import CacheService from "./service/infra/cache.service";
-import MetricsService from "./service/infra/metrics.service";
 import StorageService from "./service/infra/storage.service";
 import { PlayerCacheLivenessService } from "./service/player/player-cache-liveness.service";
 import PlaylistService from "./service/playlist/playlist.service";
 import { SuggestedMapsService } from "./service/suggested-maps/suggested-maps.service";
-import { instrumentFetch } from "./telemetry/instrumentation";
-import { initTelemetry, shutdownTelemetry } from "./telemetry/telemetry";
 import { BeatSaverWebsocket } from "./websocket/listeners/beatsaver-websocket";
 import { ScoreWebsockets } from "./websocket/listeners/platform-score-handlers";
 import { WebsocketManager } from "./websocket/websocket-manager";
-
-initTelemetry();
-instrumentFetch();
 
 const log = Logger.withTopic("SSR Backend");
 
@@ -89,7 +82,6 @@ if (env.CHAT_ENABLED) {
 }
 
 new EventsManager();
-new MetricsService();
 AppService.startSampling();
 
 if (env.PROFILE_EVENT_LOOP_SECONDS) {
@@ -97,8 +89,6 @@ if (env.PROFILE_EVENT_LOOP_SECONDS) {
     log.error("Failed to profile the event loop:", error)
   );
 }
-
-const httpMetricsHooks = createHttpMetricsHooks();
 
 function registerControllers<TApp extends AnyElysia>(instance: TApp) {
   instance
@@ -117,7 +107,6 @@ function registerControllers<TApp extends AnyElysia>(instance: TApp) {
     .use(BeatSaverController)
     .use(BeatLeaderController)
     .use(PlayerRankingController)
-    .use(MetricsController)
     .use(RealmController)
     .use(RankedBatchController)
     .use(SuggestedMapsController);
@@ -125,7 +114,7 @@ function registerControllers<TApp extends AnyElysia>(instance: TApp) {
 }
 
 const baseApp = new Elysia()
-  .use(telemetry())
+  .use(requestLog())
   .use(trace())
   .use(serverTiming())
   .use(crons)
@@ -143,7 +132,6 @@ const baseApp = new Elysia()
       },
     })
   )
-  .onRequest(httpMetricsHooks.onRequest)
   .onError("global", ({ error, request, path, route }) => {
     const code = getHttpErrorCode(error);
     if (code === "VALIDATION") {
@@ -189,9 +177,6 @@ const baseApp = new Elysia()
       ...(errorMessage != code && typeof errorMessage === "string" && { message: errorMessage }),
       timestamp: new Date().toISOString(),
     };
-  })
-  .onAfterHandle(async ({ request, route, responseValue, set }) => {
-    await httpMetricsHooks.onAfterHandle({ request, route, response: responseValue, set });
   })
   .mapResponse(({ request, responseValue }) => {
     const ResponseCtor = (globalThis as unknown as { Response?: typeof Response }).Response;
@@ -290,7 +275,7 @@ const gracefulShutdown = async (signal: string) => {
     );
 
     log.info("Stopping all services...");
-    MetricsService.cleanup();
+    await AnalyticsService.close();
     await PlayerCacheLivenessService.stop();
     for (const listener of EventsManager.getListeners()) {
       try {
@@ -302,7 +287,6 @@ const gracefulShutdown = async (signal: string) => {
 
     clearTimeout(forceExit);
     log.info("Shutdown complete");
-    await shutdownTelemetry();
     process.exit(0);
   } catch (error) {
     log.error("Error during shutdown:", error);

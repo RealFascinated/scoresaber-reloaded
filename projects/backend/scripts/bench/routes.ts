@@ -19,7 +19,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { Pool } from "pg";
 import BeatSaverService from "../../src/service/external/beatsaver.service";
 import { ScoreSaberApiService } from "../../src/service/external/scoresaber-api.service";
-import MetricsService from "../../src/service/infra/metrics.service";
 import StorageService from "../../src/service/infra/storage.service";
 import { createTestApp } from "../../test/helpers/create-test-app";
 import { request } from "../../test/helpers/request";
@@ -451,7 +450,6 @@ function percentile(sorted: number[], p: number): number {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 }
 
-new MetricsService();
 new StorageService();
 await prepareStubs();
 installStubs();

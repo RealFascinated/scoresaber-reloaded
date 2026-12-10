@@ -10,11 +10,6 @@ export const env = {
   LOG_LEVEL: process.env.LOG_LEVEL ?? "info",
   LOG_FORMAT: process.env.LOG_FORMAT,
 
-  OTEL_EXPORTER_OTLP_ENDPOINT: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
-  OTEL_EXPORTER_OTLP_HEADERS: process.env.OTEL_EXPORTER_OTLP_HEADERS,
-  OTEL_SERVICE_NAME: process.env.OTEL_SERVICE_NAME,
-  OTEL_CHAT_STREAM: process.env.OTEL_CHAT_STREAM,
-
   NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV ?? "development",
   NEXT_PUBLIC_APPLICATION_NAME: process.env.NEXT_PUBLIC_APPLICATION_NAME,
 
@@ -51,8 +46,9 @@ export const env = {
   S3_SECRET_KEY: process.env.S3_SECRET_KEY,
   S3_REGION: process.env.S3_REGION,
 
-  // Prometheus
-  PROMETHEUS_AUTH_TOKEN: process.env.PROMETHEUS_AUTH_TOKEN,
+  // Prism analytics
+  PRISM_API: process.env.PRISM_API,
+  PRISM_TOKEN: process.env.PRISM_TOKEN,
 
   RATE_LIMIT_ALLOWLIST: process.env.RATE_LIMIT_ALLOWLIST,
 

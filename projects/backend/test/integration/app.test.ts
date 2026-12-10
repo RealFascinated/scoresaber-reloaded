@@ -41,8 +41,6 @@ describe("GET /statistics", () => {
       "scoreHistoryScores",
       "storedReplays",
       "inactivePlayers",
-      "activePlayers",
-      "uniquePlayersToday",
     ];
 
     for (const key of expectedKeys) {
@@ -51,11 +49,9 @@ describe("GET /statistics", () => {
     }
 
     const stats = body as {
-      activePlayers: { value: number };
       trackedScores: { value: number };
       leaderboardCount: { value: number };
     };
-    expect(stats.activePlayers.value).toBeGreaterThanOrEqual(0);
     expect(stats.trackedScores.value).toBeGreaterThanOrEqual(2);
     expect(stats.leaderboardCount.value).toBeGreaterThanOrEqual(2);
   });

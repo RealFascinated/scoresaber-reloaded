@@ -29,13 +29,7 @@ import {
 import { formatDuration } from "@ssr/common/utils/time-utils";
 import { getQueryParamsFromObject } from "@ssr/common/utils/utils";
 import { scoreSaberApiResponseCacheKey } from "../../common/cache-keys";
-import ScoreSaberApiCallMetric, {
-  type ScoreSaberApiOutcome,
-} from "../../metrics/impl/backend/scoresaber-api-call";
-import { MetricType } from "../../metrics/prometheus";
-import { SUPERSEDED_REASON } from "../../telemetry/instrumentation";
 import CacheService, { CacheId } from "../infra/cache.service";
-import MetricsService from "../infra/metrics.service";
 import { backoff, parseRetryAfterMs } from "./http-retry";
 const scoreSaberApiLog = Logger.withTopic("ScoreSaber API");
 
@@ -91,42 +85,13 @@ type UpstreamResult = {
 
 const TIMEOUT_REASON = "scoresaber-request-timeout";
 
-const ENDPOINT_LABELS: [RegExp, string][] = [
-  [/^v2\/players\/count$/, "v2/players/count"],
-  [/^v2\/players$/, "v2/players"],
-  [/^v2\/players\/[^/]+$/, "v2/players/:id"],
-  [/^player\/[^/]+\/scores$/, "player/:id/scores"],
-  [/^user\/[^/]+\/refresh$/, "user/:id/refresh"],
-  [/^leaderboard\/by-id\/[^/]+\/info$/, "leaderboard/by-id/:id/info"],
-  [/^leaderboard\/by-id\/[^/]+\/scores$/, "leaderboard/by-id/:id/scores"],
-  [/^leaderboard\/by-hash\/[^/]+\/info$/, "leaderboard/by-hash/:hash/info"],
-  [/^ranking\/requests\/[^/]+$/, "ranking/requests/:query"],
-  [/^v2\/leaderboards$/, "v2/leaderboards"],
-  [/^v2\/leaderboards\/[^/]+\/scores$/, "v2/leaderboards/:id/scores"],
-  [/^v2\/scores\/[^/]+$/, "v2/scores/:id"],
-  [/^v2\/realms$/, "v2/realms"],
-  [/^v2\/realms\/[^/]+\/pp-curve$/, "v2/realms/:id/pp-curve"],
-];
-
-function scoreSaberEndpointLabel(url: string) {
-  const path = new URL(url).pathname.replace(/^\/api\//, "");
-  return ENDPOINT_LABELS.find(([pattern]) => pattern.test(path))?.[1] ?? "other";
-}
-
-function outcomeForStatus(status: number) {
-  const outcome: ScoreSaberApiOutcome =
-    status === 429 ? "http_429" : status >= 500 ? "http_5xx" : status >= 400 ? "http_4xx" : "ok";
-  return outcome;
-}
-
 function isUsableResult(result: UpstreamResult | undefined) {
   return result !== undefined && result.status !== 429 && result.status < 500;
 }
 
+const SUPERSEDED_REASON = "scoresaber-request-superseded";
+
 export class ScoreSaberApiService {
-  public static totalRequests: number = 0;
-  public static failedRequests: number = 0;
-  private static totalRequestLatencyMs: number = 0;
   private static coalescingLoader = new CoalescingLoader<string, RequestResult<SerializableValue>>();
 
   private static readonly MAX_ATTEMPTS = 5;
@@ -141,7 +106,6 @@ export class ScoreSaberApiService {
       skipCache?: boolean;
     }
   ) {
-    const startedAt = performance.now();
     const { skipCache, ...requestOptions } = options ?? {};
     options = Object.keys(requestOptions).length > 0 ? requestOptions : undefined;
     const cacheHash = Bun.hash(JSON.stringify({ url, options })).toString();
@@ -176,7 +140,6 @@ export class ScoreSaberApiService {
         );
     }
 
-    ScoreSaberApiService.totalRequestLatencyMs += Math.max(0, performance.now() - startedAt);
     return result as RequestResult<T>;
   }
 
@@ -186,10 +149,7 @@ export class ScoreSaberApiService {
       searchParams?: Record<string, string>;
     }
   ) {
-    ScoreSaberApiService.totalRequests++;
-
     const startedAt = performance.now();
-    const endpoint = scoreSaberEndpointLabel(url);
     let failure: RequestFailure = requestFailure(
       "unreachable",
       undefined,
@@ -204,7 +164,6 @@ export class ScoreSaberApiService {
 
       const result = await ScoreSaberApiService.requestHedged(
         url,
-        endpoint,
         options,
         Math.min(ScoreSaberApiService.REQUEST_TIMEOUT_MS, remainingMs)
       );
@@ -247,15 +206,11 @@ export class ScoreSaberApiService {
       } satisfies RequestResult<SerializableValue>;
     }
 
-    if (failure.error !== "not_found") {
-      ScoreSaberApiService.failedRequests++;
-    }
     return failure;
   }
 
   private static async requestHedged(
     url: string,
-    endpoint: string,
     options: { searchParams?: Record<string, string> } | undefined,
     timeoutMs: number
   ) {
@@ -280,7 +235,7 @@ export class ScoreSaberApiService {
           const controller = new AbortController();
           controllers.push(controller);
           inFlight++;
-          void ScoreSaberApiService.requestOnce(url, endpoint, options, controller.signal).then(result => {
+          void ScoreSaberApiService.requestOnce(url, options, controller.signal).then(result => {
             inFlight--;
             if (isUsableResult(result) || inFlight === 0) {
               finish(result);
@@ -312,26 +267,9 @@ export class ScoreSaberApiService {
 
   private static async requestOnce(
     url: string,
-    endpoint: string,
     options: { searchParams?: Record<string, string> } | undefined,
     signal: AbortSignal
   ) {
-    const startedAt = performance.now();
-    const observe = (outcome: ScoreSaberApiOutcome) => {
-      MetricsService.getMetric<ScoreSaberApiCallMetric>(MetricType.SCORESABER_API_CALLS)?.observe(
-        endpoint,
-        outcome,
-        performance.now() - startedAt
-      );
-    };
-    const observeFailure = () => {
-      if (!signal.aborted) {
-        observe("network");
-      } else if (signal.reason === TIMEOUT_REASON) {
-        observe("timeout");
-      }
-    };
-
     let response: Response;
     try {
       response = await fetch(
@@ -339,7 +277,6 @@ export class ScoreSaberApiService {
         { signal }
       );
     } catch {
-      observeFailure();
       return undefined;
     }
 
@@ -348,12 +285,10 @@ export class ScoreSaberApiService {
       data = (await response.json()) as SerializableValue;
     } catch {
       if (signal.aborted) {
-        observeFailure();
         return undefined;
       }
     }
 
-    observe(outcomeForStatus(response.status));
     return {
       status: response.status,
       data,
@@ -472,6 +407,22 @@ export class ScoreSaberApiService {
     const response = result.response;
     ScoreSaberApiService.log(`Found active player count in ${formatDuration(performance.now() - before)}`);
     return { ok: true, status: result.status, response: response.count } satisfies RequestResult<number>;
+  }
+
+  /**
+   * Gets the active player count, cached for a minute.
+   *
+   * @returns the active player count, or 0 if it could not be looked up
+   */
+  public static async getActivePlayerCount() {
+    return CacheService.fetch<number>(
+      CacheId.SCORESABER_ACTIVE_PLAYER_COUNT,
+      "active-player-count",
+      async () => {
+        const result = await ScoreSaberApiService.lookupActivePlayerCount();
+        return result.ok ? result.response : 0;
+      }
+    );
   }
 
   /**
@@ -866,12 +817,5 @@ export class ScoreSaberApiService {
 
   private static log(message: string) {
     scoreSaberApiLog.debug(message);
-  }
-
-  public static getAverageLatencyMs() {
-    if (ScoreSaberApiService.totalRequests <= 0) {
-      return 0;
-    }
-    return ScoreSaberApiService.totalRequestLatencyMs / ScoreSaberApiService.totalRequests;
   }
 }

@@ -5,7 +5,6 @@ import { TimeUnit } from "@ssr/common/utils/time-utils";
 import { isProduction } from "@ssr/common/utils/utils";
 import { parse, stringify } from "devalue";
 import { redisClient } from "../../common/redis";
-import CachePerformanceMetric from "../../metrics/impl/backend/cache-performance";
 
 export enum CacheId {
   PLAYER_PPS = "player_pps",
@@ -21,6 +20,7 @@ export enum CacheId {
   SCORESABER_REALMS = "scoresaber_realms",
   SCORESABER_REALM_PP_CURVE = "scoresaber_realm_pp_curve",
   SCORESABER_SCORE_HISTORY_GRAPH = "scoresaber_score_history_graph",
+  SCORESABER_ACTIVE_PLAYER_COUNT = "scoresaber_active_player_count",
 }
 
 export type CacheMode = "REDIS" | "MEMORY";
@@ -68,6 +68,10 @@ export default class CacheService {
         mode: "MEMORY",
       },
 
+      [CacheId.SCORESABER_ACTIVE_PLAYER_COUNT]: {
+        ttl: TimeUnit.toSeconds(TimeUnit.Minute, 1),
+        mode: "MEMORY",
+      },
       [CacheId.SCORESABER_REALMS]: {
         ttl: TimeUnit.toSeconds(TimeUnit.Hour, 1),
         mode: "MEMORY",
@@ -108,7 +112,6 @@ export default class CacheService {
       const cachedData = await redisClient.get(cacheKey);
       if (cachedData !== null) {
         try {
-          CachePerformanceMetric.recordHit(cache, mode);
           return parse(cachedData) as T;
         } catch {
           CacheService.logger.warn(`Failed to parse cached data for ${cacheKey}, removing from cache`);
@@ -118,12 +121,10 @@ export default class CacheService {
     } else {
       const cached = this.getMemoryCache(cache).get<T>(cacheKey);
       if (cached !== undefined) {
-        CachePerformanceMetric.recordHit(cache, mode);
         return cached;
       }
     }
 
-    CachePerformanceMetric.recordMiss(cache, mode);
     return undefined;
   }
 
@@ -193,7 +194,6 @@ export default class CacheService {
         if (cachedData !== null) {
           try {
             const parsed = parse(cachedData) as T;
-            CachePerformanceMetric.recordHit(cache, mode);
             return parsed;
           } catch {
             CacheService.logger.warn(`Failed to parse cached data for ${cacheKey}, removing from cache`);
@@ -203,12 +203,10 @@ export default class CacheService {
       } else {
         const cached = this.getMemoryCache(cache).get<T>(cacheKey);
         if (cached !== undefined) {
-          CachePerformanceMetric.recordHit(cache, mode);
           return cached;
         }
       }
 
-      CachePerformanceMetric.recordMiss(cache, mode);
       const data = await fetchFn();
 
       if (data !== undefined) {

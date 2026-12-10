@@ -19,14 +19,6 @@ const serverSchema = Type.Object({
   /** `json` emits one structured JSON object per line; defaults to `json` in production and pretty output otherwise */
   LOG_FORMAT: Type.Optional(Type.Union([Type.Literal("json"), Type.Literal("pretty")])),
 
-  /** OTLP/HTTP base endpoint, e.g. https://openobserve.example.com/api/default. Telemetry is disabled when unset */
-  OTEL_EXPORTER_OTLP_ENDPOINT: Type.Optional(Type.String()),
-  /** Comma separated `key=value` headers, e.g. `Authorization=Basic xxx` */
-  OTEL_EXPORTER_OTLP_HEADERS: Type.Optional(Type.String()),
-  OTEL_SERVICE_NAME: Type.Optional(Type.String()),
-  /** OpenObserve stream for LLM chat traces. Chat spans share the default stream when unset */
-  OTEL_CHAT_STREAM: Type.Optional(Type.String()),
-
   ENABLE_QUEUES: Type.Boolean(),
   IGNORE_WEBSOCKET_SCORES: Type.Optional(Type.Boolean()),
   /** Seconds to sample the backend's main thread with the JSC profiler a minute after startup, logging its longest stalls */
@@ -37,7 +29,8 @@ const serverSchema = Type.Object({
   S3_SECRET_KEY: Type.String(),
   S3_REGION: Type.String(),
 
-  PROMETHEUS_AUTH_TOKEN: Type.String(),
+  PRISM_API: Type.String(),
+  PRISM_TOKEN: Type.String(),
 
   /** Comma separated client addresses the backend's rate limiter skips (e.g. the website's own server) */
   RATE_LIMIT_ALLOWLIST: Type.Optional(Type.String()),

@@ -6,15 +6,12 @@ import { createScoreTools } from "./score-tools";
 import { createSelectTools } from "./select-tools";
 import { guardToolPrerequisites } from "./tool-prerequisites";
 
-export function createChatTools(
-  context: ChatToolContext,
-  onBlock?: (toolName: string, field: string) => void
-) {
+export function createChatTools(context: ChatToolContext) {
   const tools = {
     ...createPlayerTools(context),
     ...createMapTools(context),
     ...createScoreTools(context),
     ...createSelectTools(context),
   } satisfies ToolSet;
-  return guardToolPrerequisites(tools, onBlock);
+  return guardToolPrerequisites(tools);
 }

@@ -14,13 +14,11 @@ import { getPlayerStatisticChanges } from "@ssr/common/utils/player-utils";
 import { getPageFromRank } from "@ssr/common/utils/utils";
 import { playerCacheKey } from "../../common/cache-keys";
 import { scoreSaberAccountRowToType } from "../../db/converter/scoresaber-account";
-import ActiveAccountsMetric from "../../metrics/impl/player/active-accounts";
 import { ScoreSaberAccountNamesRepository } from "../../repositories/scoresaber-account-names.repository";
 import { ScoreSaberAccountsRepository } from "../../repositories/scoresaber-accounts.repository";
 import { ScoreSaberScoresRepository } from "../../repositories/scoresaber-scores.repository";
 import { ScoreSaberApiService } from "../external/scoresaber-api.service";
 import CacheService, { CacheId } from "../infra/cache.service";
-import MetricsService, { MetricType } from "../infra/metrics.service";
 import { PlayerStatisticsService } from "../player-statistics/player-statistics.service";
 import { PlayerCoreService } from "./player-core.service";
 import { PlayerHistoryService } from "./player-history.service";
@@ -137,8 +135,8 @@ export default class ScoreSaberPlayerService {
     const hmdBreakdown = computeHmdUsagePercentages(scoreStats.hmdBreakdown);
     const history = await PlayerHistoryService.getPlayerStatisticHistories(player, statistics, 30, realmId);
 
-    let rankPercentile =
-      (rank / (MetricsService.getMetric<ActiveAccountsMetric>(MetricType.ACTIVE_ACCOUNTS)?.value || 1)) * 100;
+    const activePlayerCount = await ScoreSaberApiService.getActivePlayerCount();
+    let rankPercentile = (rank / (activePlayerCount || 1)) * 100;
     if (isNaN(rankPercentile)) {
       rankPercentile = 0;
     }

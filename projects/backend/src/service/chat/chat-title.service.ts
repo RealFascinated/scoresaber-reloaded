@@ -1,6 +1,5 @@
 import Logger from "@ssr/common/logger";
 import { generateText } from "ai";
-import { withBackgroundSpan } from "../../telemetry/telemetry";
 import { ChatConversationService } from "./chat-conversation.service";
 import { describeChatError } from "./chat-error";
 import { ChatModelService } from "./chat-model.service";
@@ -69,19 +68,16 @@ export class ChatTitleService {
       const userInput = ChatTitleService.cleanTitleInput(userText);
       const replyInput = ChatTitleService.cleanTitleInput(replyText);
       try {
-        const { text } = await withBackgroundSpan("chat.title", () =>
-          generateText({
-            model: ChatModelService.getTitleModel(),
-            telemetry: { functionId: "chat.title" },
-            system: TITLE_SYSTEM_PROMPT,
-            prompt: `User: ${userInput.slice(0, TITLE_INPUT_LIMIT)}${
-              replyInput.length > 0 ? `\n\nAssistant: ${replyInput.slice(0, TITLE_REPLY_LIMIT)}` : ""
-            }`,
-            maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
-            reasoning: "none",
-            abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
-          })
-        );
+        const { text } = await generateText({
+          model: ChatModelService.getTitleModel(),
+          system: TITLE_SYSTEM_PROMPT,
+          prompt: `User: ${userInput.slice(0, TITLE_INPUT_LIMIT)}${
+            replyInput.length > 0 ? `\n\nAssistant: ${replyInput.slice(0, TITLE_REPLY_LIMIT)}` : ""
+          }`,
+          maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
+          reasoning: "none",
+          abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
+        });
         title = ChatTitleService.cleanTitle(text, userText);
       } catch (error) {
         logger.warn(

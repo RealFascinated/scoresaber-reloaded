@@ -5,7 +5,7 @@ import {
 } from "@ssr/common/schemas/chat/tools/player-tools";
 import { InvalidToolInputError, type JSONSchema7 } from "ai";
 import { describe, expect, it } from "bun:test";
-import { createToolInputRepair, type ToolInputRepairKind } from "./tool-input-repair";
+import { createToolInputRepair } from "./tool-input-repair";
 
 const repairToolInput = createToolInputRepair();
 
@@ -102,9 +102,9 @@ describe("repairToolInput", () => {
   });
 });
 
-describe("createToolInputRepair outcome", () => {
-  const call = (input: string, onOutcome: (toolName: string, kinds: ToolInputRepairKind[]) => void) =>
-    createToolInputRepair(onOutcome)({
+describe("createToolInputRepair", () => {
+  const call = (input: string) =>
+    repairToolInput({
       toolCall: { type: "tool-call", toolCallId: "1", toolName: "getPlayerHistory", input },
       inputSchema: async () => ChatGetPlayerHistoryToolInputSchema as JSONSchema7,
       error: new InvalidToolInputError({
@@ -114,19 +114,13 @@ describe("createToolInputRepair outcome", () => {
       }),
     } as unknown as Parameters<typeof repairToolInput>[0]);
 
-  it("reports the kinds that were repaired", async () => {
-    const outcomes: [string, ToolInputRepairKind[]][] = [];
-    await call('{"playerId": 76561199089093491, "days": "30"}', (tool, kinds) =>
-      outcomes.push([tool, kinds])
-    );
+  it("returns the call with repaired input", async () => {
+    const repaired = await call('{"playerId": 76561199089093491, "days": "30"}');
 
-    expect(outcomes).toEqual([["getPlayerHistory", ["long_integer", "string_to_number"]]]);
+    expect(JSON.parse(repaired?.input ?? "")).toEqual({ playerId: "76561199089093491", days: 30 });
   });
 
-  it("reports an empty list when nothing could be repaired", async () => {
-    const outcomes: [string, ToolInputRepairKind[]][] = [];
-    await call('{"playerId": "x", "days": 500}', (tool, kinds) => outcomes.push([tool, kinds]));
-
-    expect(outcomes).toEqual([["getPlayerHistory", []]]);
+  it("returns null when nothing could be repaired", async () => {
+    expect(await call('{"playerId": "x", "days": 500}')).toBeNull();
   });
 });

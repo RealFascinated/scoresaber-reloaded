@@ -7,7 +7,6 @@ import AuthController from "../../src/controller/auth/auth.controller";
 import BeatLeaderController from "../../src/controller/beatleader/beatleader.controller";
 import BeatSaverController from "../../src/controller/beatsaver/beatsaver.controller";
 import LeaderboardController from "../../src/controller/leaderboard/leaderboard.controller";
-import MetricsController from "../../src/controller/metrics/metrics.controller";
 import PlayerRankingController from "../../src/controller/player/player-ranking.controller";
 import PlayerController from "../../src/controller/player/player.controller";
 import PlaylistController from "../../src/controller/playlist/playlist.controller";
@@ -126,8 +125,7 @@ export function createTestApp() {
     .use(PlaylistController)
     .use(BeatSaverController)
     .use(BeatLeaderController)
-    .use(PlayerRankingController)
-    .use(MetricsController);
+    .use(PlayerRankingController);
 
   app.use(RankedBatchController);
 

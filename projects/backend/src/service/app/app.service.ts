@@ -1,14 +1,11 @@
 import Logger, { type ScopedLogger } from "@ssr/common/logger";
 import { AppStatistic, AppStatisticsResponse } from "@ssr/common/schemas/response/ssr/app-statistics";
 import { TimeUnit } from "@ssr/common/utils/time-utils";
-import ActiveAccountsMetric from "../../metrics/impl/player/active-accounts";
-import UniqueDailyPlayersMetric from "../../metrics/impl/player/unique-daily-players";
 import { BeatLeaderScoresRepository } from "../../repositories/beatleader-scores.repository";
 import { ScoreSaberAccountsRepository } from "../../repositories/scoresaber-accounts.repository";
 import { ScoreSaberLeaderboardsRepository } from "../../repositories/scoresaber-leaderboards.repository";
 import { ScoreSaberScoreHistoryRepository } from "../../repositories/scoresaber-score-history.repository";
 import { ScoreSaberScoresRepository } from "../../repositories/scoresaber-scores.repository";
-import MetricsService, { MetricType } from "../infra/metrics.service";
 
 type AppStatKey = keyof AppStatisticsResponse;
 type AppStatValues = Record<AppStatKey, number>;
@@ -102,24 +99,14 @@ export class AppService {
   }
 
   private static async getRawValues() {
-    const [
-      trackedScores,
-      scoreHistoryScores,
-      storedReplays,
-      inactivePlayers,
-      activePlayers,
-      leaderboardCount,
-      uniquePlayersToday,
-    ] = await Promise.all([
-      ScoreSaberScoresRepository.countTotal(),
-      ScoreSaberScoreHistoryRepository.countTotal(),
-      BeatLeaderScoresRepository.countSavedReplays(),
-      ScoreSaberAccountsRepository.countInactive(),
-      MetricsService.getMetric<ActiveAccountsMetric>(MetricType.ACTIVE_ACCOUNTS)?.value || 0,
-      ScoreSaberLeaderboardsRepository.countTotal(),
-      MetricsService.getMetric<UniqueDailyPlayersMetric>(MetricType.UNIQUE_DAILY_PLAYERS)?.getUniqueCount() ??
-        0,
-    ]);
+    const [trackedScores, scoreHistoryScores, storedReplays, inactivePlayers, leaderboardCount] =
+      await Promise.all([
+        ScoreSaberScoresRepository.countTotal(),
+        ScoreSaberScoreHistoryRepository.countTotal(),
+        BeatLeaderScoresRepository.countSavedReplays(),
+        ScoreSaberAccountsRepository.countInactive(),
+        ScoreSaberLeaderboardsRepository.countTotal(),
+      ]);
 
     return {
       leaderboardCount,
@@ -127,8 +114,6 @@ export class AppService {
       scoreHistoryScores,
       storedReplays,
       inactivePlayers,
-      activePlayers,
-      uniquePlayersToday,
     };
   }
 

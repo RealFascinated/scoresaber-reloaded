@@ -6,9 +6,7 @@ import { ScoreSaberScore } from "@ssr/common/schemas/scoresaber/score/score";
 import { PlayerScore } from "@ssr/common/score/player-score";
 import { DiscordChannels } from "../../bot/bot";
 import { sendScoreNotification } from "../../common/score/score.util";
-import TrackedScoresMetric from "../../metrics/impl/player/tracked-scores";
 import BeatLeaderService from "../../service/beatleader/beatleader.service";
-import MetricsService, { MetricType } from "../../service/infra/metrics.service";
 import { PlayerCoreService } from "../../service/player/player-core.service";
 import { PlayerHistoryService } from "../../service/player/player-history.service";
 import { ScoreCoreService } from "../../service/score/score-core.service";
@@ -81,9 +79,6 @@ export class TrackScoreListener implements EventListener {
         );
       }
     }
-
-    const trackedScoresMetric = MetricsService.getMetric<TrackedScoresMetric>(MetricType.TRACKED_SCORES);
-    trackedScoresMetric?.increment();
 
     WebsocketManager.get<PlayerScore<ScoreSaberScore>>("score")?.publish({
       score: await ScoreCoreService.insertScoreData(trackedScore, leaderboard, {

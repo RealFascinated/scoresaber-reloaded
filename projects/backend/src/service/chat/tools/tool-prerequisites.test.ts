@@ -62,8 +62,8 @@ describe("guardToolPrerequisites", () => {
     }),
   } satisfies ToolSet;
 
-  const run = (input: { leaderboardId: number }, blocked: string[] = []) => {
-    const guarded = guardToolPrerequisites(tools, (name, field) => blocked.push(`${name}:${field}`));
+  const run = (input: { leaderboardId: number }) => {
+    const guarded = guardToolPrerequisites(tools);
     return guarded.getScoreHistory.execute?.(input, { toolCallId: "call-b", messages, context: undefined });
   };
 
@@ -71,11 +71,8 @@ describe("guardToolPrerequisites", () => {
     expect(await run({ leaderboardId: 412345 })).toEqual({ ran: 412345 });
   });
 
-  it("rejects a guessed id with an actionable error and reports the block", async () => {
-    const blocked: string[] = [];
-
-    expect(() => run({ leaderboardId: 555555 }, blocked)).toThrow("555555");
-    expect(blocked).toEqual(["getScoreHistory:leaderboardId"]);
+  it("rejects a guessed id with an actionable error", async () => {
+    expect(() => run({ leaderboardId: 555555 })).toThrow("555555");
     try {
       run({ leaderboardId: 555555 });
     } catch (error) {
