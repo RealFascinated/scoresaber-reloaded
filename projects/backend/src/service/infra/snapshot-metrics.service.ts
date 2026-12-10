@@ -104,7 +104,12 @@ export default class SnapshotMetricsService {
         }
       }),
       SnapshotMetricsService.guard("active accounts", async () => {
-        AnalyticsService.gauge("active_accounts").set(await ScoreSaberApiService.getActivePlayerCount());
+        const activeAccounts = await ScoreSaberApiService.getActivePlayerCount();
+        if (activeAccounts === undefined) {
+          log.warn("Failed to look up active player count, skipping active_accounts sample");
+          return;
+        }
+        AnalyticsService.gauge("active_accounts").set(activeAccounts);
       }),
       SnapshotMetricsService.guard("beatleader players", async () => {
         const result = await BeatLeaderApiService.lookupPlayersTotal();

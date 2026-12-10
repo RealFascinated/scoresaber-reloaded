@@ -136,10 +136,7 @@ export default class ScoreSaberPlayerService {
     const history = await PlayerHistoryService.getPlayerStatisticHistories(player, statistics, 30, realmId);
 
     const activePlayerCount = await ScoreSaberApiService.getActivePlayerCount();
-    let rankPercentile = (rank / (activePlayerCount || 1)) * 100;
-    if (isNaN(rankPercentile)) {
-      rankPercentile = 0;
-    }
+    const rankPercentile = activePlayerCount ? (rank / activePlayerCount) * 100 : 0;
 
     return {
       ...basePlayer,

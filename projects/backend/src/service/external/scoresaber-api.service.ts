@@ -437,15 +437,15 @@ export class ScoreSaberApiService {
   /**
    * Gets the active player count, cached for a minute.
    *
-   * @returns the active player count, or 0 if it could not be looked up
+   * @returns the active player count, or undefined if it could not be looked up (failures are not cached)
    */
   public static async getActivePlayerCount() {
-    return CacheService.fetch<number>(
+    return CacheService.fetch<number | undefined>(
       CacheId.SCORESABER_ACTIVE_PLAYER_COUNT,
       "active-player-count",
       async () => {
         const result = await ScoreSaberApiService.lookupActivePlayerCount();
-        return result.ok ? result.response : 0;
+        return result.ok ? result.response : undefined;
       }
     );
   }
