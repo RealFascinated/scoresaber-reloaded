@@ -3,6 +3,7 @@ import Logger from "@ssr/common/logger";
 import { parse, stringify } from "devalue";
 import type { Result } from "ioredis";
 import { redisClient } from "../common/redis";
+import AnalyticsService from "../service/infra/analytics.service";
 import { QueueId } from "./queue-manager";
 
 const queueLogger = Logger.withTopic("Queue");
@@ -324,7 +325,19 @@ export abstract class Queue<T extends QueueItem<unknown>> {
         return;
       }
 
-      await this.processItem(item);
+      const startedAt = performance.now();
+      let success = false;
+      try {
+        await this.processItem(item);
+        success = true;
+      } finally {
+        AnalyticsService.histogram("queue_processing_duration_ms", { queue: this.id }).record(
+          Math.max(0, performance.now() - startedAt)
+        );
+        if (!success) {
+          AnalyticsService.counter("queue_processing_failures", { queue: this.id }).add(1);
+        }
+      }
     } catch (error) {
       queueLogger.error(`Error processing queue ${this.id}: dropped item ${rawItem}`, error);
     }

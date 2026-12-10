@@ -1,6 +1,6 @@
 import { env } from "@ssr/common/env";
 import Logger, { type ScopedLogger } from "@ssr/common/logger";
-import { PrismClient } from "prism-analytics-client";
+import { type Counter, type Gauge, type Histogram, PrismClient } from "prism-analytics-client";
 
 type AnalyticsProperties = Record<string, string | number | boolean>;
 
@@ -8,6 +8,18 @@ export type AnalyticsPoint = {
   value?: number;
   properties?: AnalyticsProperties;
   actorId?: string;
+};
+
+export type CounterHandle = Pick<Counter, "add">;
+export type GaugeHandle = Pick<Gauge, "set">;
+export type HistogramHandle = Pick<Histogram, "record" | "startTimer" | "time">;
+
+const NOOP_COUNTER: CounterHandle = { add: () => {} };
+const NOOP_GAUGE: GaugeHandle = { set: () => {} };
+const NOOP_HISTOGRAM: HistogramHandle = {
+  record: () => {},
+  startTimer: () => () => 0,
+  time: work => work(),
 };
 
 export default class AnalyticsService {
@@ -34,7 +46,40 @@ export default class AnalyticsService {
   }
 
   /**
-   * Flushes queued events and stops the client. Called on graceful shutdown.
+   * Returns the counter of this name and labels. A no-op handle when analytics is disabled.
+   *
+   * @param name the metric name
+   * @param labels the metric labels
+   */
+  public static counter(name: string, labels?: Record<string, string>) {
+    const handle: CounterHandle = AnalyticsService.client?.counter(name, labels) ?? NOOP_COUNTER;
+    return handle;
+  }
+
+  /**
+   * Returns the gauge of this name and labels. A no-op handle when analytics is disabled.
+   *
+   * @param name the metric name
+   * @param labels the metric labels
+   */
+  public static gauge(name: string, labels?: Record<string, string>) {
+    const handle: GaugeHandle = AnalyticsService.client?.gauge(name, labels) ?? NOOP_GAUGE;
+    return handle;
+  }
+
+  /**
+   * Returns the histogram of this name and labels. A no-op handle when analytics is disabled.
+   *
+   * @param name the metric name
+   * @param labels the metric labels
+   */
+  public static histogram(name: string, labels?: Record<string, string>) {
+    const handle: HistogramHandle = AnalyticsService.client?.histogram(name, labels) ?? NOOP_HISTOGRAM;
+    return handle;
+  }
+
+  /**
+   * Flushes queued events and metrics, then stops the client. Called on graceful shutdown.
    */
   public static async close() {
     await AnalyticsService.client?.close();

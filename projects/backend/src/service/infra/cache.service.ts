@@ -5,6 +5,7 @@ import { TimeUnit } from "@ssr/common/utils/time-utils";
 import { isProduction } from "@ssr/common/utils/utils";
 import { parse, stringify } from "devalue";
 import { redisClient } from "../../common/redis";
+import AnalyticsService from "./analytics.service";
 
 export enum CacheId {
   PLAYER_PPS = "player_pps",
@@ -112,7 +113,9 @@ export default class CacheService {
       const cachedData = await redisClient.get(cacheKey);
       if (cachedData !== null) {
         try {
-          return parse(cachedData) as T;
+          const parsed = parse(cachedData) as T;
+          CacheService.recordLookup(cache, mode, true);
+          return parsed;
         } catch {
           CacheService.logger.warn(`Failed to parse cached data for ${cacheKey}, removing from cache`);
           await redisClient.del(cacheKey);
@@ -121,10 +124,12 @@ export default class CacheService {
     } else {
       const cached = this.getMemoryCache(cache).get<T>(cacheKey);
       if (cached !== undefined) {
+        CacheService.recordLookup(cache, mode, true);
         return cached;
       }
     }
 
+    CacheService.recordLookup(cache, mode, false);
     return undefined;
   }
 
@@ -194,6 +199,7 @@ export default class CacheService {
         if (cachedData !== null) {
           try {
             const parsed = parse(cachedData) as T;
+            CacheService.recordLookup(cache, mode, true);
             return parsed;
           } catch {
             CacheService.logger.warn(`Failed to parse cached data for ${cacheKey}, removing from cache`);
@@ -203,10 +209,12 @@ export default class CacheService {
       } else {
         const cached = this.getMemoryCache(cache).get<T>(cacheKey);
         if (cached !== undefined) {
+          CacheService.recordLookup(cache, mode, true);
           return cached;
         }
       }
 
+      CacheService.recordLookup(cache, mode, false);
       const data = await fetchFn();
 
       if (data !== undefined) {
@@ -293,6 +301,10 @@ export default class CacheService {
       }
       cursor = nextCursor;
     } while (cursor !== "0");
+  }
+
+  private static recordLookup(cache: CacheId, mode: CacheMode, hit: boolean) {
+    AnalyticsService.counter(hit ? "cache_hits" : "cache_misses", { cache_id: cache, mode }).add(1);
   }
 
   private static getMemoryCache(cacheId: CacheId) {

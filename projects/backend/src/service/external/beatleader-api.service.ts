@@ -18,6 +18,11 @@ import {
 import { formatDuration } from "@ssr/common/utils/time-utils";
 import { getQueryParamsFromObject } from "@ssr/common/utils/utils";
 import { Value } from "typebox/value";
+import {
+  beatLeaderEndpointLabel,
+  externalApiOutcomeForStatus,
+  recordExternalApiRequest,
+} from "./external-api-metrics";
 import { backoff, parseRetryAfterMs } from "./http-retry";
 
 const LOOKUP_MAP_STATS_BY_SCORE_ID_ENDPOINT = "https://cdn.scorestats.beatleader.com/:scoreId.json";
@@ -117,6 +122,8 @@ export class BeatLeaderApiService {
       useProxy: true,
       ...options,
     };
+    const startedAt = performance.now();
+    const endpoint = beatLeaderEndpointLabel(url);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), BeatLeaderApiService.REQUEST_TIMEOUT_MS);
 
@@ -129,6 +136,12 @@ export class BeatLeaderApiService {
         signal: controller.signal,
       });
     } catch {
+      recordExternalApiRequest(
+        "beatleader",
+        endpoint,
+        controller.signal.aborted ? "timeout" : "network",
+        performance.now() - startedAt
+      );
       return undefined;
     } finally {
       clearTimeout(timeoutId);
@@ -145,6 +158,12 @@ export class BeatLeaderApiService {
       data = undefined;
     }
 
+    recordExternalApiRequest(
+      "beatleader",
+      endpoint,
+      externalApiOutcomeForStatus(response.status),
+      performance.now() - startedAt
+    );
     return { status: response.status, data, retryAfterMs: parseRetryAfterMs(response) };
   }
 

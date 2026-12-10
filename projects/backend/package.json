@@ -37,7 +37,7 @@
     "elysia-helmet": "^3.1.0",
     "ioredis": "^6.1.1",
     "pg": "^8.23.1",
-    "prism-analytics-client": "^0.1.0",
+    "prism-analytics-client": "^0.2.0",
     "typebox": "^1.4.8"
   },
   "devDependencies": {

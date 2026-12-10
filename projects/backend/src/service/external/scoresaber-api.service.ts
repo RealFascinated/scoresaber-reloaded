@@ -30,6 +30,12 @@ import { formatDuration } from "@ssr/common/utils/time-utils";
 import { getQueryParamsFromObject } from "@ssr/common/utils/utils";
 import { scoreSaberApiResponseCacheKey } from "../../common/cache-keys";
 import CacheService, { CacheId } from "../infra/cache.service";
+import {
+  type ExternalApiOutcome,
+  externalApiOutcomeForStatus,
+  recordExternalApiRequest,
+  scoreSaberEndpointLabel,
+} from "./external-api-metrics";
 import { backoff, parseRetryAfterMs } from "./http-retry";
 const scoreSaberApiLog = Logger.withTopic("ScoreSaber API");
 
@@ -150,6 +156,7 @@ export class ScoreSaberApiService {
     }
   ) {
     const startedAt = performance.now();
+    const endpoint = scoreSaberEndpointLabel(url);
     let failure: RequestFailure = requestFailure(
       "unreachable",
       undefined,
@@ -164,6 +171,7 @@ export class ScoreSaberApiService {
 
       const result = await ScoreSaberApiService.requestHedged(
         url,
+        endpoint,
         options,
         Math.min(ScoreSaberApiService.REQUEST_TIMEOUT_MS, remainingMs)
       );
@@ -211,6 +219,7 @@ export class ScoreSaberApiService {
 
   private static async requestHedged(
     url: string,
+    endpoint: string,
     options: { searchParams?: Record<string, string> } | undefined,
     timeoutMs: number
   ) {
@@ -235,7 +244,7 @@ export class ScoreSaberApiService {
           const controller = new AbortController();
           controllers.push(controller);
           inFlight++;
-          void ScoreSaberApiService.requestOnce(url, options, controller.signal).then(result => {
+          void ScoreSaberApiService.requestOnce(url, endpoint, options, controller.signal).then(result => {
             inFlight--;
             if (isUsableResult(result) || inFlight === 0) {
               finish(result);
@@ -267,9 +276,22 @@ export class ScoreSaberApiService {
 
   private static async requestOnce(
     url: string,
+    endpoint: string,
     options: { searchParams?: Record<string, string> } | undefined,
     signal: AbortSignal
   ) {
+    const startedAt = performance.now();
+    const observe = (outcome: ExternalApiOutcome) => {
+      recordExternalApiRequest("scoresaber", endpoint, outcome, performance.now() - startedAt);
+    };
+    const observeFailure = () => {
+      if (!signal.aborted) {
+        observe("network");
+      } else if (signal.reason === TIMEOUT_REASON) {
+        observe("timeout");
+      }
+    };
+
     let response: Response;
     try {
       response = await fetch(
@@ -277,6 +299,7 @@ export class ScoreSaberApiService {
         { signal }
       );
     } catch {
+      observeFailure();
       return undefined;
     }
 
@@ -285,10 +308,12 @@ export class ScoreSaberApiService {
       data = (await response.json()) as SerializableValue;
     } catch {
       if (signal.aborted) {
+        observeFailure();
         return undefined;
       }
     }
 
+    observe(externalApiOutcomeForStatus(response.status));
     return {
       status: response.status,
       data,

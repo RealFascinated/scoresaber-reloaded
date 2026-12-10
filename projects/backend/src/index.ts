@@ -40,6 +40,7 @@ import { runMigrations } from "./db/run-migrations";
 import { EventsManager } from "./event/events-manager";
 import { authCors } from "./plugins/auth-cors";
 import { crons } from "./plugins/crons";
+import { httpMetrics } from "./plugins/http-metrics";
 import { privateNetworkCors } from "./plugins/private-network-cors";
 import { rateLimit } from "./plugins/rate-limit";
 import { requestLog } from "./plugins/request-log";
@@ -48,6 +49,8 @@ import { AppService } from "./service/app/app.service";
 import { ChatModelService } from "./service/chat/chat-model.service";
 import AnalyticsService from "./service/infra/analytics.service";
 import CacheService from "./service/infra/cache.service";
+import RuntimeMetricsService from "./service/infra/runtime-metrics.service";
+import SnapshotMetricsService from "./service/infra/snapshot-metrics.service";
 import StorageService from "./service/infra/storage.service";
 import { PlayerCacheLivenessService } from "./service/player/player-cache-liveness.service";
 import PlaylistService from "./service/playlist/playlist.service";
@@ -115,6 +118,7 @@ function registerControllers<TApp extends AnyElysia>(instance: TApp) {
 
 const baseApp = new Elysia()
   .use(requestLog())
+  .use(httpMetrics())
   .use(trace())
   .use(serverTiming())
   .use(crons)
@@ -235,6 +239,9 @@ app.onStart(async () => {
     log.info(`${route.method} ${route.path}`);
   }
 
+  RuntimeMetricsService.start();
+  SnapshotMetricsService.start();
+
   new ScoreWebsockets();
   new BeatSaverWebsocket();
   new StorageService();
@@ -275,6 +282,8 @@ const gracefulShutdown = async (signal: string) => {
     );
 
     log.info("Stopping all services...");
+    RuntimeMetricsService.stop();
+    SnapshotMetricsService.stop();
     await AnalyticsService.close();
     await PlayerCacheLivenessService.stop();
     for (const listener of EventsManager.getListeners()) {
