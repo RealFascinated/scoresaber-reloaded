@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { resolveStatusCode, toRouteLabel, toStatusClass } from "./http-metrics";
+import { resolveStatusCode, toStatusClass } from "./http-metrics";
 
 describe("http-metrics", () => {
   it("buckets status codes into classes", () => {
@@ -7,12 +7,6 @@ describe("http-metrics", () => {
     expect(toStatusClass(304)).toBe("3xx");
     expect(toStatusClass(404)).toBe("4xx");
     expect(toStatusClass(503)).toBe("5xx");
-  });
-
-  it("uses the route template or unmatched", () => {
-    expect(toRouteLabel("/player/:id")).toBe("/player/:id");
-    expect(toRouteLabel("")).toBe("unmatched");
-    expect(toRouteLabel(undefined)).toBe("unmatched");
   });
 
   it("resolves numeric, named, response and default statuses", () => {

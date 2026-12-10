@@ -1,8 +1,6 @@
 import { Elysia, StatusMap } from "elysia";
 import AnalyticsService from "../service/infra/analytics.service";
 
-const UNMATCHED_ROUTE = "unmatched";
-
 /**
  * Resolves the numeric HTTP status of a finished request.
  *
@@ -32,15 +30,9 @@ export function toStatusClass(statusCode: number) {
 }
 
 /**
- * Returns the matched route template (e.g. /player/:id) as a metric label, or "unmatched".
- *
- * @param route the route template Elysia matched, empty when none matched
+ * Records request counts by route and status class, and request duration by route. Only requests that
+ * matched a route template are measured; OPTIONS preflights, 404s and early hook rejections are skipped.
  */
-export function toRouteLabel(route: string | undefined) {
-  return route ? route : UNMATCHED_ROUTE;
-}
-
-/** Records request counts by route and status class, and request duration by route. */
 export const httpMetrics = () => {
   const starts = new WeakMap<Request, number>();
 
@@ -50,17 +42,15 @@ export const httpMetrics = () => {
     })
     .onAfterResponse("global", ({ request, route, set, responseValue }) => {
       const start = starts.get(request);
-      if (start === undefined) {
+      starts.delete(request);
+      if (start === undefined || !route) {
         return;
       }
-      starts.delete(request);
 
-      const routeLabel = toRouteLabel(route);
-      const statusClass = toStatusClass(resolveStatusCode(set.status, responseValue));
+      const statusCode = resolveStatusCode(set.status, responseValue);
+      const statusClass = toStatusClass(statusCode);
 
-      AnalyticsService.counter("http_requests", { route: routeLabel, status_class: statusClass }).add(1);
-      AnalyticsService.histogram("http_request_duration_ms", { route: routeLabel }).record(
-        performance.now() - start
-      );
+      AnalyticsService.counter("http_requests", { route, status_class: statusClass }).add(1);
+      AnalyticsService.histogram("http_request_duration_ms", { route }).record(performance.now() - start);
     });
 };
