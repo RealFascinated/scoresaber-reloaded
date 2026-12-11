@@ -196,10 +196,12 @@ export class ScoreWebsockets implements EventListener {
     connectBeatLeaderWebsocket({
       onScore: async beatLeaderScore => {
         try {
-          AnalyticsService.track("score", {
-            actorId: beatLeaderScore.player!.id,
-            properties: { scoreId: beatLeaderScore.id, platform: "beatleader" },
-          });
+          if (beatLeaderScore.player?.bot !== true) {
+            AnalyticsService.track("score", {
+              actorId: beatLeaderScore.player!.id,
+              properties: { scoreId: beatLeaderScore.id, platform: "beatleader" },
+            });
+          }
 
           const leaderboard = beatLeaderScore.leaderboard;
           const mapKey =
@@ -310,10 +312,12 @@ export class ScoreWebsockets implements EventListener {
         });
       }
 
-      AnalyticsService.track("score", {
-        actorId: player.id,
-        properties: { scoreId: score.scoreId, platform: "scoresaber" },
-      });
+      if (beatLeaderScore?.player?.bot !== true) {
+        AnalyticsService.track("score", {
+          actorId: player.id,
+          properties: { scoreId: score.scoreId, platform: "scoresaber" },
+        });
+      }
 
       await ScoreEventService.insertScoreEvent(score);
 
