@@ -35,7 +35,7 @@
     "drizzle-orm": "^0.45.4",
     "elysia": "2.0.0-rc.4",
     "elysia-helmet": "^3.1.0",
-    "ioredis": "^6.1.1",
+    "ioredis": "^6.2.0",
     "pg": "^8.23.1",
     "prism-analytics-client": "^0.2.0",
     "typebox": "^1.4.9"
@@ -47,7 +47,7 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "drizzle-kit": "^0.31.11",
     "msw": "^2.15.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "^1.98.0",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
