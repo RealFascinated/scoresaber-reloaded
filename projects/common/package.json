@@ -18,11 +18,11 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/ws": "^8.18.2",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "dependencies": {
-    "typebox": "^1.4.9",
+    "typebox": "^1.4.10",
     "dayjs": "^1.11.23",
     "devalue": "^6.0.4",
     "ws": "^8.23.3"
