@@ -9,6 +9,7 @@ import { beatLeaderTimesetToMs } from "@ssr/common/utils/beatleader-utils";
 import { TimeUnit } from "@ssr/common/utils/time-utils";
 import { connectBeatLeaderWebsocket } from "@ssr/common/websocket/beatleader-websocket";
 import { connectScoresaberWebsocket } from "@ssr/common/websocket/scoresaber-websocket";
+import { Actor } from "prism-analytics-client";
 import { EventListener } from "../../event/event-listener";
 import { EventsManager } from "../../event/events-manager";
 import { BeatLeaderPlayersRepository } from "../../repositories/beatleader-players.repository";
@@ -198,7 +199,7 @@ export class ScoreWebsockets implements EventListener {
         try {
           if (beatLeaderScore.player?.bot !== true) {
             AnalyticsService.track("score", {
-              actorId: beatLeaderScore.player!.id,
+              actor: new Actor("actor", beatLeaderScore.player!.id),
               properties: { scoreId: beatLeaderScore.id, platform: "beatleader" },
             });
           }
@@ -314,7 +315,7 @@ export class ScoreWebsockets implements EventListener {
 
       if (beatLeaderScore?.player?.bot !== true) {
         AnalyticsService.track("score", {
-          actorId: player.id,
+          actor: new Actor("actor", player.id),
           properties: { scoreId: score.scoreId, platform: "scoresaber" },
         });
       }

@@ -1,4 +1,5 @@
 import type { LanguageModelUsage, ProviderMetadata } from "ai";
+import { Actor } from "prism-analytics-client";
 import AnalyticsService from "../infra/analytics.service";
 import { CHAT_PROVIDER_NAME } from "./chat-cost-extractor";
 
@@ -70,14 +71,17 @@ export class ChatUsageTotals {
 export class ChatRequestAnalytics {
   private readonly totals = new ChatUsageTotals();
   private readonly startedAt = performance.now();
+  private readonly actor: Actor;
   private reported = false;
 
   constructor(
     private readonly kind: ChatRequestKind,
-    private readonly actorId: string,
+    actorId: string,
     private readonly turnId: string,
     private readonly model: string
-  ) {}
+  ) {
+    this.actor = new Actor("actor", actorId);
+  }
 
   /**
    * Adds the usage of a finished model step.
@@ -99,7 +103,7 @@ export class ChatRequestAnalytics {
       return;
     }
     AnalyticsService.track("chat_request", {
-      actorId: this.actorId,
+      actor: this.actor,
       value: Math.round(performance.now() - this.startedAt),
       properties: {
         kind: this.kind,

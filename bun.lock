@@ -34,7 +34,7 @@
         "elysia-helmet": "^3.1.0",
         "ioredis": "^6.2.0",
         "pg": "^8.23.1",
-        "prism-analytics-client": "^0.2.0",
+        "prism-analytics-client": "^0.4.0",
         "typebox": "^1.4.10",
       },
       "devDependencies": {
@@ -1293,7 +1293,7 @@
 
     "postgres-interval": ["postgres-interval@1.2.0", "", { "dependencies": { "xtend": "^4.0.0" } }, "sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ=="],
 
-    "prism-analytics-client": ["prism-analytics-client@0.2.0", "", {}, "sha512-y2qr+c0kRVpJc7JD9OfWRQ7BXxzDV2xcbuHXOFaSrtbBP4st9/TIwOa7Z+sXFItORdFRCePeQ9kFcAfsI6SFzA=="],
+    "prism-analytics-client": ["prism-analytics-client@0.4.0", "", {}, "sha512-MV9myVWjN1fvL/PQxgI92zfIQTn/lq9mSggSac5llKXg/Ud6cktl7YQ/mCI+eqLx4BJSzmGJUfdyyjCzij8kMQ=="],
 
     "property-information": ["property-information@7.2.0", "", {}, "sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg=="],
 

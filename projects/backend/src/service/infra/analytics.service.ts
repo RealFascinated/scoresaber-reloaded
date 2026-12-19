@@ -1,13 +1,13 @@
 import { env } from "@ssr/common/env";
 import Logger, { type ScopedLogger } from "@ssr/common/logger";
-import { type Counter, type Gauge, type Histogram, PrismClient } from "prism-analytics-client";
+import { Actor, type Counter, type Gauge, type Histogram, PrismClient } from "prism-analytics-client";
 
 type AnalyticsProperties = Record<string, string | number | boolean>;
 
 export type AnalyticsPoint = {
   value?: number;
   properties?: AnalyticsProperties;
-  actorId?: string;
+  actor?: Actor;
 };
 
 export type CounterHandle = Pick<Counter, "add">;
@@ -28,7 +28,6 @@ export default class AnalyticsService {
     process.env.NODE_ENV === "test"
       ? undefined
       : new PrismClient(env.PRISM_API, env.PRISM_TOKEN, {
-          lenient: true,
           onError: error => {
             AnalyticsService.logger.warn(`Analytics error: ${error.message}`);
           },
@@ -36,13 +35,24 @@ export default class AnalyticsService {
 
   /**
    * Queues an analytics event. Never throws or blocks; the client batches and sends in the background.
-   * Disabled under test so no network is attempted.
+   * A malformed point (invalid name, value, actor or properties) makes the client throw, so it is
+   * logged and dropped here to keep analytics from failing the caller. Disabled under test so no
+   * network is attempted.
    *
    * @param name the event name
    * @param point the optional value, properties and actor of the event
    */
   public static track(name: string, point: AnalyticsPoint = {}) {
-    AnalyticsService.client?.queuePoint({ name, ...point });
+    if (AnalyticsService.client === undefined) {
+      return;
+    }
+    try {
+      AnalyticsService.client.queuePoint({ name, ...point });
+    } catch (error) {
+      AnalyticsService.logger.warn(
+        `Dropped analytics event "${name}": ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
   }
 
   /**
