@@ -316,6 +316,21 @@ export const scoreSaberLeaderboardsTable = pgTable(
 );
 
 /**
+ * ScoreSaber realms, refreshed from the ScoreSaber API by `RealmService.refreshRealms`. Dates are kept as
+ * the strings ScoreSaber sends so the stored realm matches its API shape exactly.
+ */
+export const scoreSaberRealmsTable = pgTable("scoresaber-realms", {
+  id: integer().primaryKey(),
+  name: text().notNull(),
+  startDate: text().notNull(),
+  endDate: text(),
+  isAcceptingScores: boolean().notNull(),
+  hasPP: boolean().notNull(),
+  hasHistory: boolean().notNull(),
+  decayFactor: doublePrecision().notNull(),
+});
+
+/**
  * Per-realm ranking state of a leaderboard. Sparse: a row exists only while the
  * leaderboard is ranked or qualified in that realm; no row means unranked (0 stars).
  */

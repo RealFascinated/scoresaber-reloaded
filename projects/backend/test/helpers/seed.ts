@@ -11,6 +11,7 @@ import {
   playerHistoryTable,
   scoreSaberAccountsTable,
   scoreSaberLeaderboardRealmsTable,
+  scoreSaberRealmsTable,
   scoreSaberLeaderboardsTable,
   scoreSaberLeaderboardStarChangeTable,
   scoreSaberScoreHistoryTable,
@@ -35,6 +36,12 @@ import {
   TEST_SONG_HASH_TWO,
 } from "./constants";
 
+/** Realms seeded into the test database. Derive expectations from this list rather than hardcoding ids. */
+export const SEEDED_REALMS = [
+  { id: DEFAULT_REALM_ID, name: "Steam" },
+  { id: DEFAULT_REALM_ID + 1, name: "PPv3" },
+];
+
 const seededTables = [
   "scoresaber-player-history",
   "scoresaber-score-history",
@@ -46,6 +53,7 @@ const seededTables = [
   "scoresaber-score-realms",
   "scoresaber-scores",
   "scoresaber-leaderboard-realms",
+  "scoresaber-realms",
   "scoresaber-leaderboards",
   "scoresaber-accounts",
   "beatleader-scores",
@@ -66,6 +74,17 @@ export async function truncateTestTables() {
 }
 
 export async function seedTestDatabase() {
+  await db.insert(scoreSaberRealmsTable).values(
+    SEEDED_REALMS.map(realm => ({
+      ...realm,
+      startDate: "2024-01-01T00:00:00.000Z",
+      endDate: null,
+      isAcceptingScores: true,
+      hasPP: true,
+      hasHistory: true,
+      decayFactor: 0.965,
+    }))
+  );
   await db.insert(scoreSaberAccountsTable).values([
     {
       id: TEST_PLAYER_ID,

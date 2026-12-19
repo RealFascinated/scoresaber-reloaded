@@ -26,6 +26,7 @@ import { buildRankedBatchMessage } from "../../src/service/leaderboard/leaderboa
 import { LeaderboardRankedSyncService } from "../../src/service/leaderboard/leaderboard-ranked-sync.service";
 import { RankedBatchService } from "../../src/service/ranked-batch/ranked-batch.service";
 import { RealmScoreSyncService } from "../../src/service/realm/realm-score-sync.service";
+import { RealmService } from "../../src/service/realm/realm.service";
 import {
   expectNotFound,
   expectPaginationMetadata,
@@ -60,12 +61,14 @@ function stubRealmScores(
 ) {
   const { pageSize = 100, failingLeaderboardIds = new Set<number>() } = options;
   const calls: number[] = [];
+  const realmIds: number[] = [];
 
   server.use(
     scoreSaberApi("/v2/leaderboards/:id/scores", ({ params, searchParams }) => {
       const leaderboardId = Number(params.id);
       const page = Number(searchParams.get("page") ?? "1");
       calls.push(leaderboardId);
+      realmIds.push(Number(searchParams.get("realmId") ?? DEFAULT_REALM_ID));
       if (failingLeaderboardIds.has(leaderboardId)) {
         return new HttpResponse(null, { status: 404 });
       }
@@ -87,7 +90,7 @@ function stubRealmScores(
       });
     })
   );
-  return { calls };
+  return { calls, realmIds };
 }
 
 async function seedUnchangedScore() {
@@ -633,14 +636,15 @@ describe("LeaderboardRankedSyncService.refreshRankedLeaderboards", () => {
   test("records nothing when no leaderboard was re-rated", async () => {
     const [stored] = await ScoreSaberLeaderboardsRepository.getRankedLeaderboards(DEFAULT_REALM_ID);
     server.use(scoreSaberRankedLeaderboards([stored!]));
-    const { calls } = stubRealmScores(new Map());
+    const { realmIds } = stubRealmScores(new Map());
+    const otherRealmIds = (await RealmService.getRealmIds()).filter(realmId => realmId !== DEFAULT_REALM_ID);
 
     const result = await LeaderboardRankedSyncService.refreshRankedLeaderboards();
 
     expect(result.updates).toHaveLength(0);
     expect(result.rankedBatch).toBeUndefined();
     expect(await getRankedBatchRows()).toHaveLength(0);
-    expect(calls).toHaveLength(0);
+    expect(realmIds.every(realmId => otherRealmIds.includes(realmId))).toBe(true);
   });
 
   test("still stores the star change when capturing pp changes fails", async () => {

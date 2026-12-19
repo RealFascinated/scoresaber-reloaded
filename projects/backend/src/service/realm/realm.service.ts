@@ -3,44 +3,77 @@ import { NotFoundError } from "@ssr/common/error/not-found-error";
 import { sortPpCurve } from "@ssr/common/leaderboard-curve/pp-curve";
 import { ScoreSaberCurve } from "@ssr/common/leaderboard-curve/scoresaber-curve";
 import Logger, { type ScopedLogger } from "@ssr/common/logger";
-import { DEFAULT_REALM_ID } from "@ssr/common/realm";
+import { asc, sql } from "drizzle-orm";
+import { db } from "../../db";
+import { scoreSaberRealmsTable } from "../../db/schema";
 import { ScoreSaberApiService } from "../external/scoresaber-api.service";
 import CacheService, { CacheId } from "../infra/cache.service";
+
+const REALMS_CACHE_KEY = "realms";
 
 export class RealmService {
   private static readonly logger: ScopedLogger = Logger.withTopic("Realm");
 
   /**
-   * Gets all of the realms.
+   * Gets all of the realms, sorted by id. Reads the stored realms, and fetches them from ScoreSaber
+   * first when none are stored yet, so the first caller after a fresh database still gets realms.
    *
    * @returns the realms
    */
   public static async getRealms() {
-    return CacheService.fetch(CacheId.SCORESABER_REALMS, "realms", async () => {
-      const result = await ScoreSaberApiService.lookupRealms();
-      if (!result.ok) {
-        if (result.error === "not_found") {
-          throw new NotFoundError("Realms not found on ScoreSaber");
-        }
-        throw new BadGatewayError(`Unable to fetch realms from ScoreSaber: ${result.message}`);
+    return CacheService.fetch(CacheId.SCORESABER_REALMS, REALMS_CACHE_KEY, async () => {
+      const storedRealms = await RealmService.loadStoredRealms();
+      if (storedRealms.length > 0) {
+        return storedRealms;
       }
-      return result.response.sort((a, b) => a.id - b.id);
+      await RealmService.refreshRealms();
+      return RealmService.loadStoredRealms();
     });
   }
 
   /**
-   * Gets the IDs of every realm, falling back to just the default realm when the realms cannot be
-   * fetched so ingestion is not blocked by a ScoreSaber outage.
+   * Fetches the realms from ScoreSaber and stores them, updating realms that are already stored. Throws
+   * when ScoreSaber cannot be reached so callers can keep serving the stored realms.
+   */
+  public static async refreshRealms() {
+    const result = await ScoreSaberApiService.lookupRealms();
+    if (!result.ok) {
+      if (result.error === "not_found") {
+        throw new NotFoundError("Realms not found on ScoreSaber");
+      }
+      throw new BadGatewayError(`Unable to fetch realms from ScoreSaber: ${result.message}`);
+    }
+    const realms = result.response;
+    if (realms.length === 0) {
+      throw new BadGatewayError("ScoreSaber returned no realms");
+    }
+
+    await db
+      .insert(scoreSaberRealmsTable)
+      .values(realms)
+      .onConflictDoUpdate({
+        target: scoreSaberRealmsTable.id,
+        set: {
+          name: sql`excluded."name"`,
+          startDate: sql`excluded."startDate"`,
+          endDate: sql`excluded."endDate"`,
+          isAcceptingScores: sql`excluded."isAcceptingScores"`,
+          hasPP: sql`excluded."hasPP"`,
+          hasHistory: sql`excluded."hasHistory"`,
+          decayFactor: sql`excluded."decayFactor"`,
+        },
+      });
+    CacheService.invalidateMemoryKey(CacheId.SCORESABER_REALMS, REALMS_CACHE_KEY);
+    RealmService.logger.info(`Stored ${realms.length} realms`);
+  }
+
+  /**
+   * Gets the IDs of every realm.
    *
    * @returns the realm IDs in ascending order
    */
   public static async getRealmIds() {
-    try {
-      return (await RealmService.getRealms()).map(realm => realm.id);
-    } catch (error) {
-      RealmService.logger.warn(`Falling back to the default realm only: ${error}`);
-      return [DEFAULT_REALM_ID];
-    }
+    return (await RealmService.getRealms()).map(realm => realm.id);
   }
 
   /**
@@ -80,5 +113,9 @@ export class RealmService {
       RealmService.logger.warn(`Falling back to the default pp curve for realm "${realmId}": ${error}`);
       return ScoreSaberCurve.DEFAULT_CURVE;
     }
+  }
+
+  private static async loadStoredRealms() {
+    return db.select().from(scoreSaberRealmsTable).orderBy(asc(scoreSaberRealmsTable.id));
   }
 }

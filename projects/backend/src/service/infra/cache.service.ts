@@ -74,7 +74,7 @@ export default class CacheService {
         mode: "MEMORY",
       },
       [CacheId.SCORESABER_REALMS]: {
-        ttl: TimeUnit.toSeconds(TimeUnit.Hour, 1),
+        ttl: TimeUnit.toSeconds(TimeUnit.Minute, 1),
         mode: "MEMORY",
       },
       [CacheId.SCORESABER_REALM_PP_CURVE]: {

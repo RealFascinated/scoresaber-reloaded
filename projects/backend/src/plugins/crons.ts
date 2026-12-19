@@ -11,6 +11,7 @@ import { LeaderboardRankedSyncNotificationsService } from "../service/leaderboar
 import { LeaderboardRankedSyncService } from "../service/leaderboard/leaderboard-ranked-sync.service";
 import { PlayerMedalsService } from "../service/medals/player-medals.service";
 import { PlayerHistoryService } from "../service/player/player-history.service";
+import { RealmService } from "../service/realm/realm.service";
 import { ScoreEventService } from "../service/score-event/score-event.service";
 import { PlayerPlayedStreakService } from "../service/streaks/player-streaks.service";
 
@@ -143,6 +144,21 @@ export const crons = new Elysia({ name: "crons" })
         } catch (error) {
           log.error("reconcile-table-counts cron failed:", error);
           reportErrorToDiscord("Cron: reconcile-table-counts", error);
+        }
+      },
+    })
+  )
+  .use(
+    cron({
+      name: "refresh-realms",
+      pattern: "*/5 * * * *",
+      timezone: "UTC",
+      protect: true,
+      run: async () => {
+        try {
+          await RealmService.refreshRealms();
+        } catch (error) {
+          log.error("refresh-realms cron failed:", error);
         }
       },
     })
