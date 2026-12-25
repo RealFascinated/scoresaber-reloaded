@@ -24,7 +24,7 @@
         "@ssr/common": "workspace:common",
         "ai": "7.0.178",
         "better-auth": "file:../../vendor/better-auth/better-auth-1.7.7.tgz",
-        "croner": "^11.2.0",
+        "croner": "^11.2.1",
         "devalue": "^6.0.4",
         "discord.js": "^14.29.0",
         "discordx": "^11.13.3",
@@ -75,7 +75,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@formkit/tempo": "^1.6.0",
         "@heroicons/react": "^2.2.0",
-        "@hookform/resolvers": "^7.0.27",
+        "@hookform/resolvers": "^7.0.29",
         "@next/bundle-analyzer": "^16.5.3",
         "@openobserve/browser-logs": "^0.4.4",
         "@openobserve/browser-rum": "^0.4.4",
@@ -99,7 +99,7 @@
         "@uidotdev/usehooks": "^2.4.1",
         "ai": "^7.1.20",
         "babel-plugin-react-compiler": "^1.0.0",
-        "chart.js": "^4.6.3",
+        "chart.js": "^4.6.4",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",
@@ -323,7 +323,7 @@
 
     "@heroicons/react": ["@heroicons/react@2.2.0", "", { "peerDependencies": { "react": ">= 16 || ^19.0.0-rc" } }, "sha512-LMcepvRaS9LYHJGsF0zzmgKCUim/X3N/DQKc4jepAXJ7l8QxJ1PmxJzqplF2Z3FE4PqBAIGyJAQ/w4B5dsqbtQ=="],
 
-    "@hookform/resolvers": ["@hookform/resolvers@7.0.27", "", { "dependencies": { "@standard-schema/utils": "^0.3.0" }, "peerDependencies": { "@standard-schema/spec": "^1.0.0", "@vinejs/vine": "^2.0.0 || ^3.0.0 || ^4.0.0", "ajv": "^8.12.0", "ajv-errors": "^3.0.0", "ajv-formats": "^2.1.1 || ^3.0.0", "arktype": "^2.0.0 || ^3.0.0", "ata-validator": "^1.23.0", "class-transformer": ">=0.4.0", "class-validator": ">=0.12.0", "computed-types": "^1.0.0", "effect": "^4.0.0", "fluentvalidation-ts": "^3.0.0 || ^4.0.0 || ^5.0.0", "fp-ts": "^2.7.0", "io-ts": "^2.0.0", "joi": "^17.0.0 || ^18.0.0", "nope-validator": ">=0.12.0", "react-hook-form": "^7.55.0", "superstruct": ">=0.12.0", "typanion": "^3.3.2", "typebox": "^1.0.0", "valibot": ">=0.31.0 || ^1.0.0-beta.4 || ^1.0.0-rc", "vest": ">=6.0.0", "yup": "^1.0.0", "zod": "^3.25.0 || ^4.0.0" }, "optionalPeers": ["@standard-schema/spec", "@vinejs/vine", "ajv", "ajv-errors", "ajv-formats", "arktype", "ata-validator", "class-transformer", "class-validator", "computed-types", "effect", "fluentvalidation-ts", "fp-ts", "io-ts", "joi", "nope-validator", "superstruct", "typanion", "typebox", "valibot", "vest", "yup", "zod"] }, "sha512-fV2NXz0RsNiW+VaIXvG+TKW5aK9WQeWu4m8OIlmJU/H4DVEm9cIrVYWf7wuw116LmL28IAvjbL2q9WkNbNH0xw=="],
+    "@hookform/resolvers": ["@hookform/resolvers@7.0.29", "", { "dependencies": { "@standard-schema/utils": "^0.3.0" }, "peerDependencies": { "@standard-schema/spec": "^1.0.0", "@vinejs/vine": "^2.0.0 || ^3.0.0 || ^4.0.0", "ajv": "^8.12.0", "ajv-errors": "^3.0.0", "ajv-formats": "^2.1.1 || ^3.0.0", "arktype": "^2.0.0 || ^3.0.0", "ata-validator": "^1.23.0 || ^2.0.0-0", "class-transformer": ">=0.4.0", "class-validator": ">=0.12.0", "computed-types": "^1.0.0", "effect": "^4.0.0", "fluentvalidation-ts": "^3.0.0 || ^4.0.0 || ^5.0.0", "fp-ts": "^2.7.0", "io-ts": "^2.0.0", "joi": "^17.0.0 || ^18.0.0", "nope-validator": ">=0.12.0", "react-hook-form": "^7.55.0", "superstruct": ">=0.12.0", "typanion": "^3.3.2", "typebox": "^1.0.0", "valibot": ">=0.31.0 || ^1.0.0-beta.4 || ^1.0.0-rc", "vest": ">=6.0.0", "yup": "^1.0.0", "zod": "^3.25.0 || ^4.0.0" }, "optionalPeers": ["@standard-schema/spec", "@vinejs/vine", "ajv", "ajv-errors", "ajv-formats", "arktype", "ata-validator", "class-transformer", "class-validator", "computed-types", "effect", "fluentvalidation-ts", "fp-ts", "io-ts", "joi", "nope-validator", "superstruct", "typanion", "typebox", "valibot", "vest", "yup", "zod"] }, "sha512-KEN4TeWiDHMLP/cQpMFgzV5RtR2zbzanbhQJufNsB9Dmp/RlgfEt4Jr6y/T+TpZniV3ovsScsEBzOzhI0VIH7w=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
@@ -807,7 +807,7 @@
 
     "@uidotdev/usehooks": ["@uidotdev/usehooks@2.4.1", "", { "peerDependencies": { "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-1I+RwWyS+kdv3Mv0Vmc+p0dPYH0DTRAo04HLyXReYBL9AeseDWUJyi4THuksBJcu9F0Pih69Ak150VDnqbVnXg=="],
 
-    "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
+    "@ungap/structured-clone": ["@ungap/structured-clone@1.4.1", "", {}, "sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA=="],
 
     "@vercel/cli-config": ["@vercel/cli-config@0.6.1", "", { "dependencies": { "xdg-app-paths": "5.1.0", "zod": "^4.6.6" } }, "sha512-2hW9CjHi0Ry+94F6BKIqVJg3s5X9Pe80AOHns3lNHaM3R/GLh5xVsOi0sY2uo97Vd6F50OmKaYKYt12BdMF5Ww=="],
 
@@ -865,7 +865,7 @@
 
     "character-reference-invalid": ["character-reference-invalid@2.0.1", "", {}, "sha512-iBZ4F4wRbyORVsu0jPV7gXkOsGYjGHPmAyv+HiHG8gi5PtC9KI2j1+v8/tlibRvjoWX027ypmG/n0HtO5t7unw=="],
 
-    "chart.js": ["chart.js@4.6.3", "", { "dependencies": { "@kurkle/color": "^0.6.6" } }, "sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg=="],
+    "chart.js": ["chart.js@4.6.4", "", { "dependencies": { "@kurkle/color": "^0.6.6" } }, "sha512-gY/VvLgTTN1lLn3CPDjkaNp3SGj8rYbE0mQy3DAGJO4Gi8wyRz3045j8srUntjZpJCwErHBJ/bww1X9OGnZdAQ=="],
 
     "class-variance-authority": ["class-variance-authority@0.7.1", "", { "dependencies": { "clsx": "^2.1.1" } }, "sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg=="],
 
@@ -893,7 +893,7 @@
 
     "critters": ["beasties@0.5.7", "", { "dependencies": { "css-select": "^7.0.0", "css-what": "^8.0.0", "dom-serializer": "^3.0.0", "domhandler": "^6.0.0", "htmlparser2": "^12.0.0", "picocolors": "^1.1.1", "postcss": "^8.4.49", "postcss-media-query-parser": "^0.2.3", "postcss-safe-parser": "^7.0.1" } }, "sha512-UnoLhO2yexGFH5oOkP40ZdIi8xflFwLKslX9Id26CsynDBIq+yT2kVkmkTyxvvsi01wIYO3GHoz1awS5u+y7Dw=="],
 
-    "croner": ["croner@11.2.0", "", {}, "sha512-+Aq6/3KuXdJLKVS7sjykUMyqgfIOogCJwcaqhB/6QU/toTrOnEWNhr5EPblhms5Wx+rlOr63N9m7al6lQR0NrQ=="],
+    "croner": ["croner@11.2.1", "", {}, "sha512-hjI6YpuuHXKEuNp6JvNqqtz0KUxgTFGBoqQQ9A77kN5kF+INZdQoqFI9J7nQF8H9LXK/vKMVBt27X2qSljrd5A=="],
 
     "cross-env": ["cross-env@10.1.0", "", { "dependencies": { "@epic-web/invariant": "^1.0.0", "cross-spawn": "^7.0.6" }, "bin": { "cross-env": "dist/bin/cross-env.js", "cross-env-shell": "dist/bin/cross-env-shell.js" } }, "sha512-GsYosgnACZTADcmEyJctkJIoqAhHjttw7RsFrVoJNXbsWWqaq6Ym+7kZjq6mS45O0jij6vtiReppKQEtqWy6Dw=="],
 
@@ -937,7 +937,7 @@
 
     "devlop": ["devlop@1.1.0", "", { "dependencies": { "dequal": "^2.0.0" } }, "sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA=="],
 
-    "discord-api-types": ["discord-api-types@0.38.64", "", {}, "sha512-86cY141WU4rnn8sa0wBrfth/p3k5fIxUSu4qAMD1R0gzDWlBfDGEhxT/mk7x4HXQ0SLSp8qpuYebbP6rUgydGg=="],
+    "discord-api-types": ["discord-api-types@0.38.65", "", {}, "sha512-v6R2dR7/PW0+lItDQJcgQA/40pxPXJ/ofLiqjEEYBK8SsrMxQA5Fis26G8H/2iDgpCzYYwJk1QOp45U2VM2ZYQ=="],
 
     "discord.js": ["discord.js@14.29.0", "", { "dependencies": { "@discordjs/builders": "^1.16.0", "@discordjs/collection": "1.5.3", "@discordjs/formatters": "^0.6.2", "@discordjs/rest": "^2.6.3", "@discordjs/util": "^1.2.0", "@discordjs/ws": "^1.2.3", "@sapphire/snowflake": "3.5.5", "discord-api-types": "^0.38.64", "fast-deep-equal": "3.1.3", "lodash.snakecase": "4.1.1", "magic-bytes.js": "^1.13.0", "tslib": "^2.6.3", "undici": "^6.27.0" } }, "sha512-zx4AikaeHwGD5wePz4h7GO9cZ4mztuolSxkTurwbTkJPcVNeTj65na/oYE8SVskGHspi4ryvQeQq/HAkXw24PA=="],
 

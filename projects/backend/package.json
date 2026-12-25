@@ -27,7 +27,7 @@
     "@ssr/common": "workspace:common",
     "ai": "7.0.178",
     "better-auth": "file:../../vendor/better-auth/better-auth-1.7.7.tgz",
-    "croner": "^11.2.0",
+    "croner": "^11.2.1",
     "devalue": "^6.0.4",
     "discord.js": "^14.29.0",
     "discordx": "^11.13.3",
