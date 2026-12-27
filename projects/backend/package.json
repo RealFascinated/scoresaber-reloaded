@@ -38,7 +38,7 @@
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
     "prism-analytics-client": "^0.4.0",
-    "typebox": "^1.4.12"
+    "typebox": "^1.4.13"
   },
   "devDependencies": {
     "@interfere/landmines": "^0.1.1",
