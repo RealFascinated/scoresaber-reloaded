@@ -47,7 +47,7 @@
     "@typescript/native": "npm:typescript@^7.1.2",
     "drizzle-kit": "^0.31.11",
     "msw": "^2.15.0",
-    "oxlint": "^1.99.0",
+    "oxlint": "^1.100.0",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
