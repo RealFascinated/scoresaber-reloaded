@@ -48,7 +48,7 @@
     "drizzle-kit": "^0.31.11",
     "msw": "^2.15.0",
     "oxlint": "^1.100.0",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
