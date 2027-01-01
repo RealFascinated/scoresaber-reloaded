@@ -24,7 +24,7 @@
         "@ssr/common": "workspace:common",
         "ai": "7.0.178",
         "better-auth": "file:../../vendor/better-auth/better-auth-1.7.7.tgz",
-        "croner": "^11.2.1",
+        "croner": "^11.2.2",
         "devalue": "^6.0.4",
         "discord.js": "^14.29.0",
         "discordx": "^11.13.3",
@@ -116,7 +116,7 @@
         "react-chartjs-2": "^5.3.1",
         "react-countup": "^6.5.3",
         "react-dom": "^19.3.1",
-        "react-hook-form": "^7.94.0",
+        "react-hook-form": "^7.95.0",
         "react-markdown": "^10.1.0",
         "react-moveable": "0.56.0",
         "react-snowfall": "^2.4.0",
@@ -893,7 +893,7 @@
 
     "critters": ["beasties@0.5.7", "", { "dependencies": { "css-select": "^7.0.0", "css-what": "^8.0.0", "dom-serializer": "^3.0.0", "domhandler": "^6.0.0", "htmlparser2": "^12.0.0", "picocolors": "^1.1.1", "postcss": "^8.4.49", "postcss-media-query-parser": "^0.2.3", "postcss-safe-parser": "^7.0.1" } }, "sha512-UnoLhO2yexGFH5oOkP40ZdIi8xflFwLKslX9Id26CsynDBIq+yT2kVkmkTyxvvsi01wIYO3GHoz1awS5u+y7Dw=="],
 
-    "croner": ["croner@11.2.1", "", {}, "sha512-hjI6YpuuHXKEuNp6JvNqqtz0KUxgTFGBoqQQ9A77kN5kF+INZdQoqFI9J7nQF8H9LXK/vKMVBt27X2qSljrd5A=="],
+    "croner": ["croner@11.2.2", "", {}, "sha512-Yb8+4TPcXvRV8Ssz4SKSmLrn7C+C9l+W4L97fTLoTp1wH9Z9rPv/9dFqTYgJjkmSbu3WNKa/67ZLiQhl/BcVEQ=="],
 
     "cross-env": ["cross-env@10.1.0", "", { "dependencies": { "@epic-web/invariant": "^1.0.0", "cross-spawn": "^7.0.6" }, "bin": { "cross-env": "dist/bin/cross-env.js", "cross-env-shell": "dist/bin/cross-env-shell.js" } }, "sha512-GsYosgnACZTADcmEyJctkJIoqAhHjttw7RsFrVoJNXbsWWqaq6Ym+7kZjq6mS45O0jij6vtiReppKQEtqWy6Dw=="],
 
@@ -1119,11 +1119,11 @@
 
     "longest-streak": ["longest-streak@3.1.0", "", {}, "sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g=="],
 
-    "lru-cache": ["lru-cache@11.6.8", "", {}, "sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA=="],
+    "lru-cache": ["lru-cache@11.6.9", "", {}, "sha512-S9Si6keZAP3+JCmr+SK2GnQlSatozVlPCuiZfo5/afBiDKVBfn1f7m5W2VcAk5IgeztzvsfM7Qe8ndF4f5F+jQ=="],
 
     "lucide-react": ["lucide-react@1.98.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-jqgXiyPvRkzU3rubWiLkUdxKnpbqINIL7CEFJVgky/uXlGtWDwKNkWsDgFF06ZrLmOSSDoQoxDkt/VtMtnk1xQ=="],
 
-    "magic-bytes.js": ["magic-bytes.js@1.14.5", "", {}, "sha512-Ugf/ijFcPoG8aEjTfDL39mVZXDPz9OSf0YbIxO1F+BfKPme7W8I08RU3FdFpVJxV5m4RQPaQ0Q86mJv70/WtZA=="],
+    "magic-bytes.js": ["magic-bytes.js@1.14.7", "", {}, "sha512-fcht2EdoJstPBTH0iokmZeO8of1fSN4esbKZhVeplPL4ZUs8uK4DOfmyQYq6EbTtf3x4Th1ao/ZXE0sKoE5CrQ=="],
 
     "magic-string": ["magic-string@1.5.4", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw=="],
 
@@ -1309,7 +1309,7 @@
 
     "react-fast-compare": ["react-fast-compare@3.2.4", "", {}, "sha512-YbkgZfjvuokdt6zR8Oki8Bt4QXAZim/9HKSUr5J23GVyX2o8sYD/JlKSFrJvEFIPjotWvkGY7DgUS+udyr8cEw=="],
 
-    "react-hook-form": ["react-hook-form@7.94.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.8.0 || ^17 || ^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-ebG11u+E3Lu652Gvm5aoX6UjUnbXttjXfdUWMPYnrw8qzEnYHvicgruSyX0ITOxhKABm6Mzaswbe568ZUzDvEA=="],
+    "react-hook-form": ["react-hook-form@7.95.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.8.0 || ^17 || ^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-IAEz5JKqMNIyQqKdfLA2JyFaexohidRfV20u2V0alO8UJ54j1KecIoe6BhAeyoVcbk2aWW9E65gktkerRmDeXg=="],
 
     "react-markdown": ["react-markdown@10.1.0", "", { "dependencies": { "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "hast-util-to-jsx-runtime": "^2.0.0", "html-url-attributes": "^3.0.0", "mdast-util-to-hast": "^13.0.0", "remark-parse": "^11.0.0", "remark-rehype": "^11.0.0", "unified": "^11.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0" }, "peerDependencies": { "@types/react": ">=18", "react": ">=18" } }, "sha512-qKxVopLT/TyA6BX3Ue5NwabOsAzm0Q7kAPwq6L+wWDwisYs7R8vZ0nRXqq6rkueboxpkjvLGU9fWifiX/ZZFxQ=="],
 
